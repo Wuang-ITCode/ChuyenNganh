@@ -1,0 +1,42 @@
+﻿@model PersonalHabits.Domain.Entities.HabitEntry
+@{
+    ViewData["Title"] = "Xóa Habit Entry";
+    Layout = "_Layout";
+}
+
+<div class="container mt-5">
+    <div class="col-lg-8 mx-auto bg-white p-4 rounded-4 shadow-sm">
+        <h3 class="fw-bold text-danger mb-3">🗑 Xóa log thói quen</h3>
+        <p>Bạn có chắc chắn muốn xóa log này không?</p>
+        <hr />
+
+        <dl class="row mb-4">
+            <dt class="col-sm-3">Ngày</dt>
+            <dd class="col-sm-9">@Model.Date.ToString("dd/MM/yyyy")</dd>
+
+            <dt class="col-sm-3">UserId</dt>
+            <dd class="col-sm-9">@Model.UserId</dd>
+
+            <dt class="col-sm-3">Giấc ngủ (giờ)</dt>
+            <dd class="col-sm-9">@Model.SleepHours?.ToString("0.0")</dd>
+
+            <dt class="col-sm-3">Tập luyện (phút)</dt>
+            <dd class="col-sm-9">@Model.WorkoutMinutes</dd>
+
+            <dt class="col-sm-3">Lượng nước (ml)</dt>
+            <dd class="col-sm-9">@Model.WaterMl</dd>
+
+            <dt class="col-sm-3">Ghi chú ăn uống</dt>
+            <dd class="col-sm-9">@Model.DietNote</dd>
+
+            <dt class="col-sm-3">Ghi chú khác</dt>
+            <dd class="col-sm-9">@Model.OtherNotes</dd>
+        </dl>
+
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-danger">Xóa</button>
+            <a asp-action="Index" class="btn btn-outline-secondary ms-2">Hủy</a>
+        </form>
+    </div>
+</div>

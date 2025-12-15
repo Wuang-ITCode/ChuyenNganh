@@ -1,0 +1,176 @@
+﻿@model PersonalHabits.Web.Models.UserProfileViewModel
+@{
+    ViewData["Title"] = "Chỉnh sửa hồ sơ cá nhân";
+    Layout = "_Layout";
+}
+
+<!-- ==================== CSS ==================== -->
+<style>
+    body {
+        background: linear-gradient(135deg, #E8F5E9, #E3F2FD);
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .edit-profile-container {
+        max-width: 700px;
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 6px 25px rgba(0, 0, 0, 0.08);
+        padding: 40px 45px;
+        margin: 80px auto;
+        animation: fadeIn 0.8s ease;
+    }
+
+    .edit-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .edit-header i {
+        font-size: 3rem;
+        color: #43A047;
+    }
+
+    .edit-header h2 {
+        font-weight: 700;
+        color: #1B5E20;
+        margin-top: 10px;
+    }
+
+    .form-control {
+        border-radius: 10px;
+        padding: 10px 15px;
+    }
+
+    .btn-save {
+        background: linear-gradient(to right, #43A047, #66BB6A);
+        color: #fff;
+        border: none;
+        border-radius: 30px;
+        padding: 12px 25px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: block;
+        margin: 25px auto 0;
+    }
+
+    .btn-save:hover {
+        transform: translateY(-2px);
+        opacity: 0.9;
+    }
+
+    .back-link {
+        display: block;
+        text-align: center;
+        margin-top: 20px;
+        text-decoration: none;
+        color: #43A047;
+        font-weight: 600;
+    }
+
+    .back-link:hover {
+        text-decoration: underline;
+    }
+
+    @@keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<!-- ==================== HTML ==================== -->
+<div class="edit-profile-container">
+    <div class="edit-header">
+        <i class="bi bi-pencil-square"></i>
+        <h2 data-i18n="editTitle">Chỉnh sửa hồ sơ cá nhân</h2>
+        <p class="text-muted" data-i18n="editSub">Cập nhật thông tin cá nhân để theo dõi sức khỏe tốt hơn 🌿</p>
+    </div>
+
+    <form id="editProfileForm">
+        <div class="mb-3">
+            <label class="form-label">Họ và tên</label>
+            <input asp-for="FullName" class="form-control" id="FullName" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Giới tính</label>
+            <select asp-for="Gender" class="form-control" id="Gender">
+                <option value="Nam">Nam</option>
+                <option value="Nữ">Nữ</option>
+                <option value="Khác">Khác</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Ngày sinh</label>
+            <input asp-for="BirthDate" type="date" class="form-control" id="BirthDate" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Nghề nghiệp</label>
+            <input asp-for="Occupation" class="form-control" id="Occupation" />
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Chiều cao (cm)</label>
+                <input asp-for="DefaultHeightCm" type="number" step="0.1" class="form-control" id="DefaultHeightCm" />
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Cân nặng (kg)</label>
+                <input asp-for="DefaultWeightKg" type="number" step="0.1" class="form-control" id="DefaultWeightKg" />
+            </div>
+        </div>
+
+        <button type="submit" class="btn-save" data-i18n="save">💾 Lưu thay đổi</button>
+
+        <a asp-action="Profile" class="back-link" data-i18n="back">← Quay lại hồ sơ</a>
+    </form>
+</div>
+
+<!-- ==================== JS ==================== -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    $("#editProfileForm").on("submit", function (e) {
+        e.preventDefault();
+
+        const formData = {
+            FullName: $("#FullName").val(),
+            Gender: $("#Gender").val(),
+            BirthDate: $("#BirthDate").val(),
+            Occupation: $("#Occupation").val(),
+            DefaultHeightCm: $("#DefaultHeightCm").val(),
+            DefaultWeightKg: $("#DefaultWeightKg").val()
+        };
+
+        $.ajax({
+            url: '/Account/UpdateProfileAjax',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(formData),
+            success: function (res) {
+                if (res.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: res.message,
+                        timer: 1500,
+                        showConfirmButton: false
+                    }).then(() => {
+                        // ✅ Nếu đang mở trang hồ sơ — cập nhật trực tiếp
+                        if (window.opener && !window.opener.closed) {
+                            window.opener.postMessage(res.data, "*");
+                        }
+                        window.location.href = "/Account/Profile";
+                    });
+                } else {
+                    Swal.fire({ icon: 'error', title: res.message });
+                }
+            },
+            error: function () {
+                Swal.fire({ icon: 'error', title: '❌ Lỗi khi gửi dữ liệu, vui lòng thử lại!' });
+            }
+        });
+    });
+</script>

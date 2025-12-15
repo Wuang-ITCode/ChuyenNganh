@@ -1,0 +1,159 @@
+﻿@model PersonalHabits.Web.Models.UserProfileViewModel
+@{
+    ViewData["Title"] = "Hồ sơ cá nhân";
+    Layout = "_Layout";
+}
+
+<!-- ==================== CSS ==================== -->
+<style>
+    body {
+        background: linear-gradient(135deg, #E8F5E9, #E3F2FD);
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .profile-container {
+        max-width: 800px;
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 6px 25px rgba(0, 0, 0, 0.08);
+        padding: 40px;
+        margin: 80px auto;
+        animation: fadeIn 0.8s ease;
+    }
+
+    .profile-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .profile-header i {
+        font-size: 3rem;
+        color: #43A047;
+    }
+
+    .profile-header h2 {
+        font-weight: 700;
+        color: #1B5E20;
+        margin-top: 10px;
+    }
+
+    .profile-info {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .info-box {
+        background: #F9FBE7;
+        border-radius: 10px;
+        padding: 15px 20px;
+        box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+
+    .info-label {
+        font-weight: 600;
+        color: #2E7D32;
+    }
+
+    .info-value {
+        color: #37474F;
+        font-size: 1rem;
+        margin-top: 5px;
+    }
+
+    .btn-edit {
+        display: block;
+        margin: 30px auto 0;
+        background: linear-gradient(to right, #43A047, #66BB6A);
+        color: white;
+        border: none;
+        border-radius: 25px;
+        padding: 12px 25px;
+        font-weight: 600;
+        text-decoration: none;
+        text-align: center;
+        width: fit-content;
+        transition: all 0.3s ease;
+    }
+
+    .btn-edit:hover {
+        transform: translateY(-2px);
+        opacity: 0.9;
+    }
+
+    @@keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<!-- ==================== HTML ==================== -->
+<div class="profile-container">
+    <div class="profile-header">
+        <i class="bi bi-person-circle"></i>
+        <h2 data-i18n="profileTitle">Hồ sơ cá nhân</h2>
+        <p class="text-muted" data-i18n="profileSub">Thông tin người dùng được lưu từ lúc đăng ký 🌿</p>
+    </div>
+
+    <div class="profile-info">
+        <div class="info-box">
+            <div class="info-label" data-i18n="fullName">Họ và tên</div>
+            <div class="info-value">@Model.FullName</div>
+        </div>
+        <div class="info-box">
+            <div class="info-label" data-i18n="gender">Giới tính</div>
+            <div class="info-value">@Model.Gender</div>
+        </div>
+        <div class="info-box">
+            <div class="info-label" data-i18n="email">Email</div>
+            <div class="info-value">@Model.Email</div>
+        </div>
+        <div class="info-box">
+            <div class="info-label" data-i18n="birth">Ngày sinh</div>
+            <div class="info-value">@Model.BirthDate?.ToString("dd/MM/yyyy")</div>
+        </div>
+        <div class="info-box">
+            <div class="info-label" data-i18n="job">Nghề nghiệp</div>
+            <div class="info-value">@Model.Occupation</div>
+        </div>
+        <div class="info-box">
+            <div class="info-label" data-i18n="height">Chiều cao (cm)</div>
+            <div class="info-value">@Model.DefaultHeightCm</div>
+        </div>
+        <div class="info-box">
+            <div class="info-label" data-i18n="weight">Cân nặng (kg)</div>
+            <div class="info-value">@Model.DefaultWeightKg</div>
+        </div>
+    </div>
+
+    <a asp-action="EditProfile" class="btn-edit" data-i18n="updateBtn">✏️ Cập nhật thông tin</a>
+</div>
+
+<!-- ==================== JS ==================== -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+@if (TempData["ProfileUpdated"] != null)
+{
+    <script>
+        Swal.fire({
+            icon: 'success',
+            title: '@TempData["ProfileUpdated"]',
+            showConfirmButton: false,
+            timer: 1800
+        });
+    </script>
+}
+
+        <script>
+            // ✅ Khi EditProfile cập nhật xong → nhận thông tin mới
+            window.addEventListener("message", function (event) {
+                const data = event.data;
+                if (!data) return;
+
+                document.querySelector(".info-value:nth-child(2)").textContent = data.FullName;
+                document.querySelector(".info-value:nth-child(4)").textContent = data.Gender;
+                document.querySelector(".info-value:nth-child(6)").textContent = data.Occupation;
+                document.querySelector(".info-value:nth-child(8)").textContent = data.DefaultHeightCm;
+                document.querySelector(".info-value:nth-child(10)").textContent = data.DefaultWeightKg;
+            });
+        </script>

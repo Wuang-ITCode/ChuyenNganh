@@ -1,0 +1,17 @@
+D:\PersonalHabits\PersonalHabits.Infrastructure\bin\Debug\net8.0\PersonalHabits.Infrastructure.deps.json
+D:\PersonalHabits\PersonalHabits.Infrastructure\bin\Debug\net8.0\PersonalHabits.Infrastructure.runtimeconfig.json
+D:\PersonalHabits\PersonalHabits.Infrastructure\bin\Debug\net8.0\PersonalHabits.Infrastructure.dll
+D:\PersonalHabits\PersonalHabits.Infrastructure\bin\Debug\net8.0\PersonalHabits.Infrastructure.pdb
+D:\PersonalHabits\PersonalHabits.Infrastructure\bin\Debug\net8.0\PersonalHabits.Domain.dll
+D:\PersonalHabits\PersonalHabits.Infrastructure\bin\Debug\net8.0\PersonalHabits.Domain.pdb
+D:\PersonalHabits\PersonalHabits.Infrastructure\obj\Debug\net8.0\PersonalHabits.Infrastructure.csproj.AssemblyReference.cache
+D:\PersonalHabits\PersonalHabits.Infrastructure\obj\Debug\net8.0\PersonalHabits.Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+D:\PersonalHabits\PersonalHabits.Infrastructure\obj\Debug\net8.0\PersonalHabits.Infrastructure.AssemblyInfoInputs.cache
+D:\PersonalHabits\PersonalHabits.Infrastructure\obj\Debug\net8.0\PersonalHabits.Infrastructure.AssemblyInfo.cs
+D:\PersonalHabits\PersonalHabits.Infrastructure\obj\Debug\net8.0\PersonalHabits.Infrastructure.csproj.CoreCompileInputs.cache
+D:\PersonalHabits\PersonalHabits.Infrastructure\obj\Debug\net8.0\Personal.D4848ABE.Up2Date
+D:\PersonalHabits\PersonalHabits.Infrastructure\obj\Debug\net8.0\PersonalHabits.Infrastructure.dll
+D:\PersonalHabits\PersonalHabits.Infrastructure\obj\Debug\net8.0\refint\PersonalHabits.Infrastructure.dll
+D:\PersonalHabits\PersonalHabits.Infrastructure\obj\Debug\net8.0\PersonalHabits.Infrastructure.pdb
+D:\PersonalHabits\PersonalHabits.Infrastructure\obj\Debug\net8.0\PersonalHabits.Infrastructure.genruntimeconfig.cache
+D:\PersonalHabits\PersonalHabits.Infrastructure\obj\Debug\net8.0\ref\PersonalHabits.Infrastructure.dll

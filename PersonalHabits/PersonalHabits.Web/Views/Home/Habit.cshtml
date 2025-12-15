@@ -1,0 +1,425 @@
+﻿@model PersonalHabits.Web.Models.Habits.HabitViewModel
+@{
+    ViewData["Title"] = "Thói quen & Ăn uống";
+    Layout = "_Layout";
+}
+
+<style>
+    .habit-page {
+        background: linear-gradient(135deg, #E8F5E9, #E3F2FD);
+        min-height: calc(100vh - 70px);
+        padding: 40px 0;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .habit-wrapper {
+        max-width: 1080px;
+        margin: 0 auto;
+    }
+
+    .habit-header-card {
+        background: linear-gradient(120deg, #C8E6C9, #BBDEFB);
+        padding: 24px 26px;
+        border-radius: 22px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        box-shadow: 0 10px 25px rgba(0,0,0,.1);
+    }
+
+    .habit-header-title {
+        font-size: 1.7rem;
+        font-weight: 700;
+        color: #1B5E20;
+        margin-bottom: 6px;
+    }
+
+    .habit-header-sub {
+        color: #455A64;
+        font-size: .98rem;
+        margin-bottom: 0;
+    }
+
+    .habit-header-badge {
+        background: rgba(255,255,255,.95);
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-size: .85rem;
+        font-weight: 600;
+        color: #2E7D32;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .habit-hero-icon {
+        width: 90px;
+        height: 90px;
+        border-radius: 24px;
+        background: #ffffff;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        box-shadow: 0 10px 25px rgba(0,0,0,.12);
+    }
+
+    .habit-hero-icon img {
+        max-width: 64px;
+    }
+
+    .habit-main-grid {
+        margin-top: 26px;
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr);
+        gap: 22px;
+    }
+
+    @@media (max-width: 992px) {
+        .habit-main-grid {
+            grid-template-columns: 1fr;
+        }
+        .habit-page { padding: 20px 10px; }
+    }
+
+    .habit-card {
+        background: #ffffff;
+        padding: 22px 20px;
+        border-radius: 18px;
+        box-shadow: 0 8px 20px rgba(0,0,0,.06);
+    }
+
+    .habit-card-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #1B5E20;
+        margin-bottom: 10px;
+    }
+
+    .habit-input {
+        border-radius: 12px;
+        border: 1px solid #CFD8DC;
+        padding: 8px 12px;
+        font-size: .95rem;
+    }
+
+    .habit-input:focus {
+        border-color: #43A047;
+        box-shadow: 0 0 0 .15rem rgba(67,160,71,.25);
+    }
+
+    textarea.habit-input {
+        resize: vertical;
+        min-height: 70px;
+    }
+
+    .btn-save-habit {
+        border-radius: 999px;
+        padding: 9px 22px;
+        background: linear-gradient(135deg, #43A047, #66BB6A);
+        border: none;
+        color: #fff;
+        font-weight: 600;
+    }
+
+    .status-chip {
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: .82rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .status-chip.done { background: #E8F5E9; color: #1B5E20; }
+    .status-chip.missing { background: #FFF3E0; color: #E65100; }
+
+    .habit-mini-list {
+        list-style: none;
+        padding-left: 0;
+        margin-bottom: 0;
+    }
+
+    .habit-mini-list li {
+        display: flex;
+        justify-content: space-between;
+        padding: 5px 0;
+        border-bottom: 1px dashed #ECEFF1;
+        font-size: .9rem;
+    }
+
+    .hint-text { font-size: .82rem; color: #78909C; }
+
+    /* BOX ghi chú thực đơn & bài tập */
+    .habit-note-box {
+        background: #F9FAFB;
+        border-radius: 12px;
+        border: 1px dashed #CFD8DC;
+        padding: 8px 10px;
+        font-size: .85rem;
+        max-height: 220px;
+        overflow-y: auto;
+        margin-top: 8px;
+    }
+
+    .habit-note-title {
+        font-weight: 600;
+        color: #2E7D32;
+        font-size: .85rem;
+        margin-bottom: 4px;
+    }
+
+    /* --- KHUNG PHÂN TÍCH --- */
+    .habit-analysis-card { margin-top: 24px; }
+
+    .habit-analysis-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px,1fr));
+        gap: 16px;
+        margin-bottom: 18px;
+    }
+
+    .habit-analysis-item {
+        background: #F5F5F5;
+        border-radius: 14px;
+        padding: 12px 14px;
+    }
+
+    .habit-analysis-number {
+        font-weight: 700;
+        color: #2E7D32;
+    }
+
+    /* 🔥 FOOTER NÚT CHI TIẾT 🔥 */
+    .habit-analysis-footer {
+        margin-top: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .btn-analysis-detail {
+        border-radius: 25px;
+        font-size: .9rem;
+    }
+</style>
+
+<div class="habit-page">
+    <div class="habit-wrapper">
+
+        <!-- HEADER -->
+        <div class="habit-header-card">
+            <div>
+                <div class="habit-header-badge">
+                    <i class="bi bi-calendar-heart"></i>
+                    Hôm nay: @Model.Date.ToString("dd/MM/yyyy")
+                </div>
+
+                <h2 class="habit-header-title mt-2">Thói quen & Ăn uống</h2>
+                <p class="habit-header-sub">Ghi lại giấc ngủ, vận động và chế độ ăn mỗi ngày.</p>
+            </div>
+
+            <div class="habit-hero-icon d-none d-md-flex">
+                <img src="~/images/habit_icon.png" alt="Habits" />
+            </div>
+        </div>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success mt-3">@TempData["Success"]</div>
+        }
+
+        <!-- GRID CHÍNH -->
+        <div class="habit-main-grid">
+
+            <!-- FORM -->
+            <div class="habit-card">
+                <div class="habit-card-title">📝 Nhập thói quen hôm nay</div>
+
+                @if (Model.HasEntry)
+                {
+                    <div class="status-chip done mb-3">Đã ghi thói quen hôm nay.</div>
+                }
+                else
+                {
+                    <div class="status-chip missing mb-3">Chưa ghi hôm nay — bắt đầu nhé 🌱</div>
+                }
+
+                <form asp-action="SaveHabit" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Date" />
+
+                    <div class="mb-3">
+                        <label asp-for="SleepHours" class="form-label">Giấc ngủ (giờ)</label>
+                        <input asp-for="SleepHours" class="form-control habit-input" type="number" step="0.1" />
+                        <span class="hint-text">Khuyến nghị: 7–9 giờ/ngày.</span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="WorkoutMinutes" class="form-label">Tập luyện (phút)</label>
+                        <input asp-for="WorkoutMinutes" class="form-control habit-input" type="number" step="5" />
+                        <span class="hint-text">Nên vận động tối thiểu 30 phút/ngày.</span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Nước uống (lít)</label>
+                        <input name="WaterLit"
+                               class="form-control habit-input"
+                               type="number" min="0" max="10" step="0.1"
+                               value="@(Model.WaterMl.HasValue ? (Model.WaterMl.Value / 1000.0).ToString("0.0") : "")" />
+                        <span class="hint-text">Khuyến nghị: 1.5–2.5 lít/ngày.</span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="DietNote" class="form-label">Ăn uống</label>
+                        <textarea asp-for="DietNote" class="form-control habit-input"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="OtherNotes" class="form-label">Ghi chú khác</label>
+                        <textarea asp-for="OtherNotes" class="form-control habit-input"></textarea>
+                    </div>
+
+                    <button class="btn btn-save-habit">💾 Lưu thói quen hôm nay</button>
+                </form>
+            </div>
+
+            <!-- SUMMARY -->
+            <div class="habit-card">
+                <div class="habit-card-title">📊 Tóm tắt hôm nay</div>
+
+                <ul class="habit-mini-list mb-3">
+                    <li><span>Trạng thái:</span><span>@(Model.HasEntry ? "Đã ghi" : "Chưa ghi")</span></li>
+                    <li><span>Giấc ngủ:</span><span>@(ViewBag.SummarySleep != null ? $"{(decimal)ViewBag.SummarySleep:0.0} giờ" : "--")</span></li>
+                    <li><span>Tập luyện:</span><span>@(ViewBag.SummaryWorkout != null ? $"{(int)ViewBag.SummaryWorkout} phút" : "--")</span></li>
+                    <li><span>Nước uống:</span><span>@(ViewBag.SummaryWaterMl != null ? $"{(Convert.ToDouble(ViewBag.SummaryWaterMl)/1000.0):0.0} L" : "--")</span></li>
+                </ul>
+
+                @if (ViewBag.DietNoteToday != null)
+                {
+                    <div class="habit-note-box">
+                        <div class="habit-note-title">🍽 Thực đơn hôm nay</div>
+                        @Html.Raw(((string)ViewBag.DietNoteToday).Replace("\n","<br/>"))
+                    </div>
+                }
+
+                @if (ViewBag.WorkoutNoteToday != null)
+                {
+                    <div class="habit-note-box mt-2">
+                        <div class="habit-note-title">🏃 Bài tập hôm nay</div>
+                        @Html.Raw(((string)ViewBag.WorkoutNoteToday).Replace("\n","<br/>"))
+                    </div>
+                }
+
+                <p class="hint-text mt-2">Hãy duy trì thói quen tốt mỗi ngày 🌱</p>
+            </div>
+
+        </div>
+
+        <!-- PHÂN TÍCH -->
+        <div class="habit-card habit-analysis-card">
+            <div class="habit-card-title">📈 Phân tích thói quen 7 ngày gần đây</div>
+
+            @if (ViewBag.SleepAvg == null)
+            {
+                <p class="hint-text">Chưa có đủ dữ liệu để phân tích.</p>
+            }
+            else
+            {
+                <div class="habit-analysis-grid">
+                    <div class="habit-analysis-item">
+                        <h6>Giấc ngủ</h6>
+                        <p><span class="habit-analysis-number">@ViewBag.SleepAvg giờ/ngày</span><br/>@ViewBag.SleepComment</p>
+                    </div>
+
+                    <div class="habit-analysis-item">
+                        <h6>Vận động</h6>
+                        <p><span class="habit-analysis-number">@ViewBag.WorkoutAvg phút/ngày</span><br/>@ViewBag.WorkoutComment</p>
+                    </div>
+
+                    <div class="habit-analysis-item">
+                        <h6>Nước uống</h6>
+                        <p>
+                            <span class="habit-analysis-number">
+                                @($"{(Convert.ToDouble(ViewBag.WaterAvg) / 1000.0):0.0} L/ngày")
+                            </span><br/>
+                            @ViewBag.WaterComment
+                        </p>
+                    </div>
+                </div>
+
+                <canvas id="habitChart" height="120"></canvas>
+
+                <!-- 🔥 FOOTER GÓC PHẢI -->
+                <div class="habit-analysis-footer">
+                    <p class="hint-text mt-2 mb-0">Biểu đồ theo dõi thói quen 7 ngày gần đây.</p>
+
+                    <a asp-action="Analysis"
+                       class="btn btn-outline-success btn-analysis-detail">
+                        📊 Xem phân tích chi tiết
+                    </a>
+                </div>
+            }
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        const labels       = @Html.Raw(ViewBag.HabitChartLabels ?? "[]");
+        const sleepData    = @Html.Raw(ViewBag.SleepSeries ?? "[]");
+        const workoutData  = @Html.Raw(ViewBag.WorkoutSeries ?? "[]");
+        const waterData    = @Html.Raw(ViewBag.WaterSeries ?? "[]");
+
+        if (labels.length) {
+            new Chart(document.getElementById('habitChart'), {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Giấc ngủ (giờ)',
+                            data: sleepData,
+                            borderColor: '#43A047',
+                            backgroundColor: 'rgba(67,160,71,0.15)',
+                            tension: .35,
+                            pointRadius: 4
+                        },
+                        {
+                            label: 'Tập luyện (phút)',
+                            data: workoutData,
+                            borderColor: '#1E88E5',
+                            backgroundColor: 'rgba(30,136,229,0.12)',
+                            tension: .35,
+                            pointRadius: 4
+                        },
+                        {
+                            label: 'Nước uống (ml)',
+                            data: waterData,
+                            borderColor: '#FB8C00',
+                            backgroundColor: 'rgba(251,140,0,0.10)',
+                            tension: .35,
+                            pointRadius: 4,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: { beginAtZero: true },
+                        y1: {
+                            beginAtZero: true,
+                            position: 'right',
+                            grid: { drawOnChartArea: false }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+}

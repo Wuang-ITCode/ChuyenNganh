@@ -1,0 +1,388 @@
+﻿@using PersonalHabits.Infrastructure.Data
+@using Microsoft.EntityFrameworkCore
+@inject AppDbContext _context
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = "_AdminLayout";
+
+    // Lấy nhanh dữ liệu gần đây để lấp đầy khoảng trống (chỉ 5 dòng)
+    // BMI gần đây
+    var recentBmi = await _context.BmiRecords
+        .OrderByDescending(x => x.CreatedAt)
+        .Take(5)
+        .Select(x => new { x.CreatedAt, x.Bmi, x.Category, x.WeightKg, x.HeightCm, x.UserId })
+        .ToListAsync();
+
+    // Habit gần đây
+    var recentHabits = await _context.HabitEntries
+        .OrderByDescending(x => x.Date)
+        .Take(5)
+        .Select(x => new { x.Date, x.SleepHours, x.WorkoutMinutes, x.WaterMl, x.UserId })
+        .ToListAsync();
+}
+
+<style>
+    .dash-page {
+        min-height: calc(100vh - 80px);
+        padding: 18px 0 40px;
+        background:
+            radial-gradient(circle at 20% 10%, rgba(76,175,80,.14), transparent 45%),
+            radial-gradient(circle at 80% 0%, rgba(33,150,243,.12), transparent 45%),
+            radial-gradient(circle at 40% 90%, rgba(0,172,193,.10), transparent 50%),
+            #f6fbff;
+    }
+
+    .hero {
+        border-radius: 26px;
+        padding: 26px 26px;
+        background: linear-gradient(135deg, #e8f5e9 0%, #e3f2fd 45%, #ffffff 100%);
+        box-shadow: 0 24px 55px rgba(0,0,0,0.12);
+        border: 1px solid rgba(0,0,0,0.06);
+        margin-bottom: 18px;
+    }
+
+    .hero-title {
+        font-size: 1.75rem;
+        font-weight: 900;
+        color: #14532d;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+    }
+    .hero-sub {
+        color: #456;
+        margin-top: 6px;
+    }
+
+    .stat-grid { margin-top: 14px; }
+
+    .stat-card-link { text-decoration: none !important; color: inherit; display:block; height:100%; }
+
+    .stat-card {
+        height: 100%;
+        border-radius: 20px;
+        padding: 18px 18px;
+        background: rgba(255,255,255,0.9);
+        border: 1px solid rgba(0,0,0,0.06);
+        box-shadow: 0 14px 28px rgba(0,0,0,0.08);
+        position: relative;
+        overflow: hidden;
+        transition: all .18s ease;
+    }
+
+    .stat-card::before {
+        content: "";
+        position: absolute;
+        inset: -40px -40px auto auto;
+        width: 140px; height: 140px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(76,175,80,.18), transparent 70%);
+        transform: rotate(12deg);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+        border-color: rgba(76,175,80,0.25);
+    }
+
+    .stat-top {
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap: 10px;
+        margin-bottom: 8px;
+    }
+
+    .stat-label {
+        font-size: .85rem;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        color: #2e7d32;
+        font-weight: 800;
+        margin:0;
+    }
+
+    .stat-icon {
+        width: 40px; height: 40px;
+        border-radius: 14px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        background: linear-gradient(135deg, #43a047, #1b5e20);
+        color: #fff;
+        box-shadow: 0 10px 22px rgba(76,175,80,0.35);
+    }
+
+    .stat-value {
+        font-size: 2.15rem;
+        font-weight: 900;
+        color: #0f3d1f;
+        line-height: 1;
+    }
+
+    .stat-desc { margin-top: 6px; color: #567; font-size: .88rem; }
+
+    /* panel list */
+    .panel {
+        border-radius: 22px;
+        background: rgba(255,255,255,0.92);
+        border: 1px solid rgba(0,0,0,0.06);
+        box-shadow: 0 18px 40px rgba(0,0,0,0.10);
+        overflow: hidden;
+        height: 100%;
+    }
+
+    .panel-head {
+        padding: 16px 18px;
+        background: linear-gradient(to right, rgba(67,160,71,.16), rgba(33,150,243,.12));
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap: 12px;
+        border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+    .panel-title {
+        margin: 0;
+        font-weight: 900;
+        color: #0f5132;
+        display:flex;
+        align-items:center;
+        gap: 10px;
+        font-size: 1.05rem;
+    }
+    .panel-body { padding: 14px 16px; }
+
+    .badge-soft {
+        background: rgba(0,172,193,.12);
+        border: 1px solid rgba(0,172,193,.18);
+        color: #004d40;
+        font-weight: 800;
+    }
+
+    .table-clean thead th {
+        background: rgba(15,81,50,.06);
+        color: #0f5132;
+        font-weight: 800;
+        border-bottom: 1px solid rgba(0,0,0,0.06);
+        white-space: nowrap;
+    }
+    .table-clean td { vertical-align: middle; }
+
+    .chip {
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: .78rem;
+        font-weight: 800;
+        white-space: nowrap;
+        display:inline-flex;
+        align-items:center;
+        gap: 6px;
+        color:#fff;
+    }
+    .chip-ok { background:#66bb6a; }
+    .chip-warn { background:#ffa726; }
+    .chip-bad { background:#ef5350; }
+    .chip-low { background:#42a5f5; }
+</style>
+
+<div class="dash-page">
+    <div class="container">
+
+        <!-- HERO -->
+        <div class="hero">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                <div>
+                    <h2 class="hero-title">
+                        <span class="stat-icon" style="width:44px;height:44px;border-radius:16px;">
+                            <i class="bi bi-speedometer2"></i>
+                        </span>
+                        Bảng điều khiển quản trị
+                    </h2>
+                    <div class="hero-sub">
+                        Tổng quan nhanh hệ thống: tài khoản, hồ sơ, BMI và nhật ký thói quen.
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <a asp-action="Bmi" class="btn btn-outline-success rounded-pill">
+                        <i class="bi bi-graph-up"></i> Xem BMI
+                    </a>
+                    <a asp-action="HabitEntries" class="btn btn-outline-primary rounded-pill">
+                        <i class="bi bi-journal-text"></i> Xem Habit
+                    </a>
+                </div>
+            </div>
+
+            <!-- STATS -->
+            <div class="row g-3 stat-grid">
+                <div class="col-lg-3 col-md-6">
+                    <a asp-action="Users" class="stat-card-link">
+                        <div class="stat-card">
+                            <div class="stat-top">
+                                <p class="stat-label">Tổng tài khoản</p>
+                                <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+                            </div>
+                            <div class="stat-value">@ViewBag.UserCount</div>
+                            <div class="stat-desc">Xem danh sách toàn bộ tài khoản</div>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <a asp-action="Profiles" class="stat-card-link">
+                        <div class="stat-card">
+                            <div class="stat-top">
+                                <p class="stat-label">Hồ sơ người dùng</p>
+                                <div class="stat-icon"><i class="bi bi-person-vcard-fill"></i></div>
+                            </div>
+                            <div class="stat-value">@ViewBag.ProfileCount</div>
+                            <div class="stat-desc">Thông tin lưu khi đăng ký</div>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <a asp-action="Bmi" class="stat-card-link">
+                        <div class="stat-card">
+                            <div class="stat-top">
+                                <p class="stat-label">Bản ghi BMI</p>
+                                <div class="stat-icon"><i class="bi bi-activity"></i></div>
+                            </div>
+                            <div class="stat-value">@ViewBag.BmiCount</div>
+                            <div class="stat-desc">Lịch sử đo BMI của người dùng</div>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <a asp-action="HabitEntries" class="stat-card-link">
+                        <div class="stat-card">
+                            <div class="stat-top">
+                                <p class="stat-label">Nhật ký thói quen</p>
+                                <div class="stat-icon"><i class="bi bi-journal-check"></i></div>
+                            </div>
+                            <div class="stat-value">@ViewBag.HabitEntries</div>
+                            <div class="stat-desc">Các entry thói quen hằng ngày</div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- RECENT PANELS -->
+        <div class="row g-3">
+            <div class="col-lg-6">
+                <div class="panel">
+                    <div class="panel-head">
+                        <h5 class="panel-title"><i class="bi bi-graph-up-arrow"></i> BMI gần đây</h5>
+                        <span class="badge badge-soft rounded-pill px-3 py-2">
+                            Tổng: @ViewBag.BmiCount
+                        </span>
+                    </div>
+
+                    <div class="panel-body">
+                        <div class="table-responsive">
+                            <table class="table table-clean mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Thời gian</th>
+                                        <th>BMI</th>
+                                        <th>Phân loại</th>
+                                        <th>Cao/Nặng</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (recentBmi.Count == 0)
+                                    {
+                                        <tr><td colspan="4" class="text-muted">Chưa có bản ghi BMI.</td></tr>
+                                    }
+                                    else
+                                    {
+                                        foreach (var b in recentBmi)
+                                        {
+                                            var chip = "chip-ok";
+                                            var icon = "✅";
+                                            if (b.Bmi < 18.5m) { chip = "chip-low"; icon = "🔵"; }
+                                            else if (b.Bmi >= 25m && b.Bmi < 30m) { chip = "chip-warn"; icon = "🟠"; }
+                                            else if (b.Bmi >= 30m) { chip = "chip-bad"; icon = "🔴"; }
+
+                                            <tr>
+                                                <td>@b.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                                <td class="fw-bold">@b.Bmi.ToString("0.00")</td>
+                                                <td><span class="chip @chip">@icon @b.Category</span></td>
+                                                <td class="text-muted">@b.HeightCm cm / @b.WeightKg kg</td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="mt-3 text-end">
+                            <a asp-action="Bmi" class="btn btn-success rounded-pill">
+                                <i class="bi bi-eye"></i> Xem tất cả BMI
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="panel">
+                    <div class="panel-head">
+                        <h5 class="panel-title"><i class="bi bi-journal-text"></i> Habit gần đây</h5>
+                        <span class="badge badge-soft rounded-pill px-3 py-2">
+                            Tổng: @ViewBag.HabitEntries
+                        </span>
+                    </div>
+
+                    <div class="panel-body">
+                        <div class="table-responsive">
+                            <table class="table table-clean mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Ngày</th>
+                                        <th>Ngủ</th>
+                                        <th>Tập</th>
+                                        <th>Nước</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (recentHabits.Count == 0)
+                                    {
+                                        <tr><td colspan="4" class="text-muted">Chưa có nhật ký thói quen.</td></tr>
+                                    }
+                                    else
+                                    {
+                                        foreach (var h in recentHabits)
+                                        {
+                                            <tr>
+                                                <td>@h.Date.ToString("dd/MM/yyyy")</td>
+                                                <td>@(h.SleepHours?.ToString("0.0") ?? "-") giờ</td>
+                                                <td>@(h.WorkoutMinutes?.ToString() ?? "-") phút</td>
+                                                <td>@(h.WaterMl?.ToString() ?? "-") ml</td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="mt-3 text-end">
+                            <a asp-action="HabitEntries" class="btn btn-primary rounded-pill">
+                                <i class="bi bi-eye"></i> Xem tất cả Habit
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-muted small mt-3">
+            Gợi ý: Bạn có thể thêm “Top user hoạt động”, biểu đồ BMI theo tuần, biểu đồ water/sleep…
+        </div>
+    </div>
+</div>

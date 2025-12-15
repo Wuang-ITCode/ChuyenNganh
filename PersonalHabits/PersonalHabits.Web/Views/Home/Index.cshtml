@@ -1,0 +1,357 @@
+﻿@using PersonalHabits.Web.Models
+@{
+    ViewData["Title"] = "Phân tích thói quen cá nhân";
+    Layout = "_Layout";
+
+    var articles = ViewBag.RelatedArticles as List<RelatedArticleViewModel> ?? new();
+}
+
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
+
+<style>
+    .home-page {
+        background: linear-gradient(135deg, #E8F5E9, #E3F2FD);
+        font-family: 'Poppins', sans-serif;
+        color: #2E4053;
+        margin: 0;
+        padding: 30px 0 40px;
+    }
+
+    .home-wrapper {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0 16px;
+    }
+
+    /* Layout 2 cột */
+    .home-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1.1fr);
+        gap: 24px;
+        align-items: flex-start;
+    }
+
+    @@media (max-width: 992px) {
+        .home-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* ===== LEFT: HERO + FEATURE CARDS + QUOTE ===== */
+    .hero-section {
+        text-align: center;
+        padding: 40px 24px 20px;
+        background: radial-gradient(circle at top, #C8E6C9, #E3F2FD);
+        border-radius: 24px;
+        box-shadow: 0 14px 30px rgba(15, 23, 42, 0.12);
+        margin-bottom: 24px;
+    }
+
+    .hero-section h1 {
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: #1B5E20;
+    }
+
+    .hero-section p {
+        font-size: 1rem;
+        color: #4E657A;
+        max-width: 700px;
+        margin: 10px auto 0;
+    }
+
+    .feature-section {
+        padding: 10px 0 24px;
+    }
+
+    .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 20px;
+        justify-content: center;
+        align-items: stretch;
+    }
+
+    .feature-card {
+        background-color: #fff;
+        border-radius: 16px;
+        text-align: center;
+        padding: 26px 22px;
+        transition: all 0.25s ease;
+        cursor: pointer;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        text-decoration: none;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(67,160,71,0.25);
+    }
+
+    .feature-card img {
+        width: 64px;
+        height: 64px;
+        margin-bottom: 16px;
+    }
+
+    .feature-card h4 {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #2E7D32;
+        margin-bottom: 8px;
+    }
+
+    .feature-card p {
+        font-size: 0.92rem;
+        color: #4E657A;
+        margin: 0;
+    }
+
+    .quote-section {
+        background-color: #C8E6C9;
+        padding: 24px 26px;
+        text-align: center;
+        border-radius: 20px;
+        margin-top: 4px;
+    }
+
+    .quote-section h3 {
+        color: #1B5E20;
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .quote-section p {
+        color: #2E7D32;
+        font-size: 1rem;
+        font-style: italic;
+        margin: 0;
+    }
+
+    /* ===== RIGHT: NEWS PANEL ===== */
+    .news-panel {
+        background: #ffffff;
+        border-radius: 24px;
+        padding: 18px 18px 20px;
+        box-shadow: 0 16px 32px rgba(15, 23, 42, 0.12);
+        border: 1px solid rgba(226, 232, 240, 0.9);
+    }
+
+    .news-header {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin-bottom: 8px;
+    }
+
+    .news-header-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #0F172A;
+    }
+
+    .news-header-sub {
+        font-size: .82rem;
+        color: #6B7280;
+    }
+
+    .news-list {
+        margin-top: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .news-card {
+        display: flex;
+        gap: 10px;
+        padding: 9px 10px 9px;
+        border-radius: 16px;
+        text-decoration: none;
+        background: #F9FAFB;
+        border: 1px solid transparent;
+        transition: background .15s ease, box-shadow .15s ease, border-color .15s ease, transform .15s ease;
+    }
+
+    .news-card:hover {
+        background: #EEF2FF;
+        border-color: #A5B4FC;
+        box-shadow: 0 12px 26px rgba(79, 70, 229, 0.25);
+        transform: translateY(-2px);
+    }
+
+    .news-thumb-wrap {
+        flex: 0 0 70px;
+        height: 70px;
+        border-radius: 12px;
+        overflow: hidden;
+        background: #E5E7EB;
+    }
+
+    .news-thumb-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    .news-text {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .news-source {
+        font-size: .75rem;
+        text-transform: uppercase;
+        letter-spacing: .08em;
+        color: #6B7280;
+        margin-bottom: 3px;
+    }
+
+    .news-title-text {
+        font-size: .9rem;
+        font-weight: 600;
+        color: #111827;
+        margin-bottom: 3px;
+    }
+
+    .news-desc {
+        font-size: .78rem;
+        color: #6B7280;
+        margin: 0;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .news-empty {
+        font-size: .85rem;
+        color: #6B7280;
+        margin-top: 6px;
+    }
+</style>
+
+<div class="home-page">
+    <div class="home-wrapper">
+        <div class="home-layout">
+            <!-- =============== CỘT TRÁI: HERO + CARDS + QUOTE =============== -->
+            <div>
+                <!-- HERO -->
+                <div class="hero-section" data-aos="fade-down">
+                    <h1>Phân tích thói quen cá nhân</h1>
+                    <p>
+                        Hiểu rõ cơ thể, thói quen và sức khỏe của bạn qua từng ngày —
+                        theo dõi, đánh giá, và cải thiện để sống tốt hơn mỗi ngày.
+                    </p>
+                </div>
+
+                <!-- FEATURE CARDS -->
+                <div class="feature-section">
+                    <div class="feature-grid">
+                        <!-- BMI -->
+                        <a asp-controller="Home"
+                           asp-action="Bmi"
+                           class="feature-card"
+                           data-aos="fade-up">
+                            <img src="~/images/bmi_icon.png" alt="BMI" />
+                            <h4>Tính toán BMI</h4>
+                            <p>Phân tích chỉ số khối cơ thể và đánh giá sức khỏe tổng quát của bạn.</p>
+                        </a>
+
+                        <!-- HABIT -->
+                        <a asp-controller="Home"
+                           asp-action="Habit"
+                           class="feature-card"
+                           data-aos="fade-up"
+                           data-aos-delay="80">
+                            <img src="~/images/habit_icon.png" alt="Habits" />
+                            <h4>Thói quen &amp; Ăn uống</h4>
+                            <p>Theo dõi giấc ngủ, vận động và chế độ ăn hằng ngày để tạo lối sống cân bằng.</p>
+                        </a>
+
+                        <!-- ADVICE CHAT -->
+                        <a asp-controller="Home"
+                           asp-action="Advice"
+                           class="feature-card"
+                           data-aos="fade-up"
+                           data-aos-delay="160">
+                            <img src="~/images/advice_icon.png" alt="Advice" />
+                            <h4>Gợi ý &amp; Thực đơn dinh dưỡng</h4>
+                            <p>Nhận khuyến nghị dinh dưỡng và tập luyện cá nhân hóa dựa trên dữ liệu của bạn.</p>
+                        </a>
+
+                        <!-- REPORTS -->
+                        <a asp-controller="Home"
+                           asp-action="Analysis"
+                           class="feature-card"
+                           data-aos="fade-up"
+                           data-aos-delay="240">
+                            <img src="~/images/report_icon.png" alt="Reports" />
+                            <h4>Lịch sử &amp; Báo cáo</h4>
+                            <p>Xem lại tiến trình sức khỏe và biểu đồ tổng hợp chi tiết.</p>
+                        </a>                      
+                    </div>
+                </div>
+
+                <!-- QUOTE -->
+                <div class="quote-section" data-aos="zoom-in">
+                    <h3>“Mỗi ngày bạn đều có thể tốt hơn một chút.”</h3>
+                    <p>Phân tích thói quen để hiểu rõ bản thân, và bắt đầu từ những thay đổi nhỏ</p>
+                </div>
+            </div>
+
+            <!-- =============== CỘT PHẢI: BÀI BÁO SỨC KHỎE =============== -->
+            <aside class="news-panel" data-aos="fade-left">
+                <div class="news-header">
+                    <div class="news-header-title">Bạn cũng có thể quan tâm</div>
+                    <div class="news-header-sub">
+                        Tin sức khỏe mới nhất từ VnExpress, Tuổi Trẻ, VietNamNet và Healthline.
+                    </div>
+                </div>
+
+                @if (articles == null || !articles.Any())
+                {
+                    <p class="news-empty">Đang tải các bài báo sức khỏe...</p>
+                }
+                else
+                {
+                    <div class="news-list">
+                        @foreach (var a in articles)
+                        {
+                            <a href="@a.Url"
+                               target="_blank"
+                               rel="noopener"
+                               class="news-card">
+                                @if (!string.IsNullOrEmpty(a.ImageUrl))
+                                {
+                                    <div class="news-thumb-wrap">
+                                        <img src="@a.ImageUrl" alt="@a.Title" />
+                                    </div>
+                                }
+
+                                <div class="news-text">
+                                    <div class="news-source">@a.Category</div>
+                                    <div class="news-title-text">@a.Title</div>
+                                    @if (!string.IsNullOrEmpty(a.Description))
+                                    {
+                                        <p class="news-desc">@a.Description</p>
+                                    }
+                                </div>
+                            </a>
+                        }
+                    </div>
+                }
+            </aside>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    AOS.init({
+        duration: 1000,
+        once: true
+    });
+</script>

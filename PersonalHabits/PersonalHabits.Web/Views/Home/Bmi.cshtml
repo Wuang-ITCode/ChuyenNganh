@@ -1,0 +1,641 @@
+﻿@model PersonalHabits.Web.Models.BmiViewModel
+@{
+    ViewData["Title"] = "Tính toán BMI";
+    Layout = "_Layout";
+}
+
+<style>
+    /* ==================== PAGE ==================== */
+    .bmi-page {
+        background: radial-gradient(circle at top left, #E0F2FE 0%, #ECFDF3 40%, #F9FAFB 80%);
+        min-height: calc(100vh - 70px);
+        padding: 40px 0 60px;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .bmi-wrapper { max-width: 1120px; margin: 0 auto; }
+
+    /* ==================== HERO ==================== */
+    .bmi-hero {
+        background: linear-gradient(135deg, #ffffff 0%, #E0F2FE 40%, #E8F5E9 100%);
+        border-radius: 26px;
+        padding: 26px 28px;
+        box-shadow: 0 14px 35px rgba(15, 23, 42, 0.08);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .bmi-hero-title { font-size: 2.1rem; font-weight: 800; color: #0F172A; margin-bottom: 8px; }
+    .bmi-hero-sub { color: #4B5563; margin-bottom: 16px; font-size: .95rem; }
+
+    .bmi-hero-badge {
+        font-size: .78rem;
+        background: rgba(22, 163, 74, 0.08);
+        color: #15803D;
+        padding: 6px 12px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 6px;
+        border: 1px solid rgba(22, 163, 74, 0.25);
+    }
+
+    .bmi-hero-btns .btn {
+        border-radius: 999px;
+        font-weight: 600;
+        padding-inline: 18px;
+        font-size: .9rem;
+    }
+
+    .bmi-hero-btns .btn-success {
+        background: linear-gradient(135deg, #16A34A, #22C55E);
+        border: none;
+        box-shadow: 0 10px 20px rgba(22, 163, 74, 0.35);
+    }
+
+    .bmi-hero-btns .btn-outline-primary {
+        border-width: 1.5px;
+        border-color: #0EA5E9;
+        color: #0369A1;
+        background: rgba(239, 246, 255, 0.7);
+    }
+    .bmi-hero-btns .btn-outline-primary:hover { background: #0EA5E9; color: #F9FAFB; }
+
+    .bmi-hero-circles { display: flex; gap: 18px; }
+
+    .bmi-circle {
+        width: 130px; height: 130px; border-radius: 50%;
+        background: radial-gradient(circle at 30% 20%, #93C5FD, #1D4ED8);
+        color: #fff; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; text-align: center;
+        box-shadow: 0 16px 30px rgba(37, 99, 235, 0.45);
+        position: relative; overflow: hidden; padding: 10px 8px;
+    }
+    .bmi-circle::after {
+        content: ""; position: absolute; inset: 12px;
+        border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .bmi-circle.secondary {
+        background: radial-gradient(circle at 30% 20%, #FDE68A, #F97316);
+        box-shadow: 0 16px 30px rgba(249, 115, 22, 0.45);
+    }
+
+    .bmi-circle-label { font-size: .82rem; opacity: .95; letter-spacing: .04em; text-transform: uppercase; }
+    .bmi-circle-value { font-size: 1.6rem; font-weight: 800; margin-top: 4px; line-height: 1.1; word-break: break-word; max-width: 100%; }
+    .bmi-circle--small-text .bmi-circle-value { font-size: 1.3rem; }
+
+    @@media (max-width: 992px) {
+        .bmi-hero { flex-direction: column; align-items: flex-start; }
+        .bmi-hero-circles { align-self: stretch; justify-content: center; }
+    }
+
+    /* ==================== MAIN GRID ==================== */
+    .bmi-main-grid {
+        margin-top: 26px;
+        display: grid;
+        grid-template-columns: minmax(0, 1.45fr) minmax(0, 1.35fr);
+        gap: 22px;
+    }
+    @@media (max-width: 992px) { .bmi-main-grid { grid-template-columns: 1fr; } }
+
+    .bmi-card {
+        background: #ffffff;
+        border-radius: 20px;
+        padding: 20px 20px 22px;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+        border: 1px solid rgba(226, 232, 240, 0.9);
+    }
+
+    .bmi-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+
+    .bmi-card-icon {
+        width: 32px; height: 32px; border-radius: 50%;
+        background: radial-gradient(circle at 30% 20%, #BAE6FD, #0EA5E9);
+        display: flex; align-items: center; justify-content: center;
+        color: #0F172A; font-size: 1.15rem;
+    }
+    .bmi-card-icon.secondary { background: radial-gradient(circle at 30% 20%, #BBF7D0, #22C55E); }
+
+    .bmi-card-title { font-size: 1.1rem; font-weight: 700; color: #0F172A; margin-bottom: 0; }
+    .bmi-card-sub { font-size: .8rem; color: #6B7280; margin-top: 2px; }
+
+    /* ==================== FORM ==================== */
+    .bmi-input {
+        border-radius: 14px;
+        border: 1px solid #D1D5DB;
+        padding: 8px 12px;
+        font-size: .95rem;
+        background: #F9FAFB;
+    }
+    .bmi-input:focus {
+        border-color: #0EA5E9;
+        box-shadow: 0 0 0 .15rem rgba(14, 165, 233, 0.25);
+        background: #ffffff;
+    }
+
+    .btn-bmi-primary {
+        border-radius: 999px;
+        padding: 10px 26px;
+        background: linear-gradient(135deg, #2563EB, #0EA5E9);
+        border: none;
+        color: #fff;
+        font-weight: 600;
+        font-size: .95rem;
+        box-shadow: 0 14px 28px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-bmi-primary:hover { filter: brightness(1.05); }
+
+    /* ==================== RESULT ==================== */
+    .bmi-result-heading { font-size: 1.2rem; font-weight: 700; color: #0F172A; margin-bottom: 8px; }
+
+    .bmi-badge-status {
+        display: inline-flex; align-items: center; gap: 6px;
+        border-radius: 999px; padding: 3px 10px;
+        font-size: .78rem; font-weight: 600; text-transform: uppercase;
+        letter-spacing: .08em; margin-left: 6px;
+    }
+
+    .bmi-badge-under { background: rgba(59, 130, 246, 0.1); color: #1D4ED8; border: 1px solid rgba(59, 130, 246, 0.25); }
+    .bmi-badge-normal { background: rgba(34, 197, 94, 0.12); color: #15803D; border: 1px solid rgba(34, 197, 94, 0.28); }
+    .bmi-badge-over { background: rgba(245, 158, 11, 0.12); color: #C2410C; border: 1px solid rgba(245, 158, 11, 0.28); }
+    .bmi-badge-obese { background: rgba(239, 68, 68, 0.12); color: #B91C1C; border: 1px solid rgba(239, 68, 68, 0.28); }
+
+    .bmi-section-title { font-size: 1.05rem; font-weight: 700; color: #0F172A; margin-bottom: 8px; }
+    .bmi-section-text { font-size: .94rem; color: #374151; }
+
+    .bmi-scale-bar {
+        height: 20px; border-radius: 999px;
+        background: linear-gradient(to right, #38BDF8 0%, #22C55E 28%, #F97316 60%, #EF4444 80%, #7C2D12 100%);
+        margin-bottom: 8px; position: relative; overflow: hidden;
+    }
+    .bmi-scale-marker { position: absolute; top: -5px; width: 2px; height: 32px; background: #111827; }
+
+    .bmi-legend-list { list-style: none; padding-left: 0; margin-bottom: 0; font-size: .9rem; color: #4B5563; }
+    .bmi-legend-list li { margin-bottom: 2px; }
+
+    /* ==================== HISTORY ==================== */
+    .bmi-history-card { margin-top: 26px; }
+    .bmi-history-table th, .bmi-history-table td { font-size: .88rem; vertical-align: middle; }
+
+    .bmi-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+    .bmi-dot-under { background: #38BDF8; }
+    .bmi-dot-normal { background: #22C55E; }
+    .bmi-dot-over { background: #F97316; }
+    .bmi-dot-obese { background: #EF4444; }
+
+    .pagination-sm .page-link { font-size: .8rem; border-radius: 999px !important; }
+
+    /* ==================== TIPS ACCORDION ==================== */
+    .bmi-tip-card { margin-top: 26px; }
+
+    .bmi-accordion-button {
+        background: #F3F4F6;
+        border-radius: 999px !important;
+        padding: 10px 16px;
+        font-weight: 600;
+        color: #111827;
+        font-size: .93rem;
+    }
+
+    /* ===== BMI GROUP HIGHLIGHT: dùng Model.BmiGroupKey ===== */
+    .bmi-group-unknown .accordion-button:not(.collapsed) {
+        background: linear-gradient(90deg, rgba(229,231,235,.60), rgba(243,244,246,.85));
+        box-shadow: inset 0 0 0 1px rgba(107,114,128,.25);
+    }
+    .bmi-group-under .accordion-button:not(.collapsed) {
+        background: linear-gradient(90deg, rgba(56,189,248,.22), rgba(59,130,246,.10));
+        box-shadow: inset 0 0 0 1px rgba(59,130,246,.35);
+    }
+    .bmi-group-normal .accordion-button:not(.collapsed) {
+        background: linear-gradient(90deg, rgba(34,197,94,.18), rgba(187,247,208,.22));
+        box-shadow: inset 0 0 0 1px rgba(34,197,94,.35);
+    }
+    .bmi-group-over .accordion-button:not(.collapsed) {
+        background: linear-gradient(90deg, rgba(245,158,11,.20), rgba(249,115,22,.12));
+        box-shadow: inset 0 0 0 1px rgba(245,158,11,.38);
+    }
+    .bmi-group-obese .accordion-button:not(.collapsed) {
+        background: linear-gradient(90deg, rgba(239,68,68,.18), rgba(127,29,29,.10));
+        box-shadow: inset 0 0 0 1px rgba(239,68,68,.40);
+    }
+
+    .bmi-group-unknown .accordion-item { border: 1px solid rgba(107,114,128,.18); border-radius: 18px; overflow: hidden; }
+    .bmi-group-under   .accordion-item { border: 1px solid rgba(59,130,246,.18);  border-radius: 18px; overflow: hidden; }
+    .bmi-group-normal  .accordion-item { border: 1px solid rgba(34,197,94,.18);  border-radius: 18px; overflow: hidden; }
+    .bmi-group-over    .accordion-item { border: 1px solid rgba(245,158,11,.20); border-radius: 18px; overflow: hidden; }
+    .bmi-group-obese   .accordion-item { border: 1px solid rgba(239,68,68,.20); border-radius: 18px; overflow: hidden; }
+
+    .accordion-body.bmi-section-text ul { padding-left: 18px; margin-bottom: 0; }
+</style>
+
+@{
+    // badge màu theo Category
+    var badgeClass = "";
+    if (!string.IsNullOrEmpty(Model?.Category))
+    {
+        if (Model.Category == "Thiếu cân") badgeClass = "bmi-badge-under";
+        else if (Model.Category == "Bình thường") badgeClass = "bmi-badge-normal";
+        else if (Model.Category == "Thừa cân") badgeClass = "bmi-badge-over";
+        else badgeClass = "bmi-badge-obese";
+    }
+
+    var catText = Model?.Category ?? "";
+
+    // scale vòng tròn nếu chữ dài
+    var circleTextClass = catText.Length > 8 ? "bmi-circle--small-text" : "";
+
+    // fallback group key để không bị null / rỗng
+    var bmiGroupKey = string.IsNullOrWhiteSpace(Model?.BmiGroupKey) ? "unknown" : Model.BmiGroupKey;
+
+    // Placeholder default từ profile (controller set ViewBag.DefaultHeight/DefaultWeight)
+    var defaultHeight = ViewBag.DefaultHeight;
+    var defaultWeight = ViewBag.DefaultWeight;
+}
+
+<div class="bmi-page">
+    <div class="bmi-wrapper">
+
+        <!-- HERO -->
+        <div class="bmi-hero mb-4">
+            <div>
+                <div class="bmi-hero-badge">
+                    <i class="bi bi-activity"></i>
+                    Công cụ tính BMI &amp; đánh giá nguy cơ sức khỏe
+                </div>
+
+                <h1 class="bmi-hero-title">Tính toán BMI</h1>
+
+                <p class="bmi-hero-sub">
+                    Nhập chiều cao và cân nặng để tính chỉ số BMI, phân loại cơ thể
+                    và xem lời khuyên phù hợp cho chế độ ăn uống – vận động.
+                </p>
+
+                <div class="bmi-hero-btns">
+                    <a asp-action="Advice" class="btn btn-success me-2">
+                        🍽️ Xem gợi ý chế độ ăn &amp; bài tập
+                    </a>
+                    <a asp-action="Habit" class="btn btn-outline-primary">
+                        📝 Ghi lại thói quen hôm nay
+                    </a>
+                </div>
+            </div>
+
+            <div class="bmi-hero-circles">
+                <div class="bmi-circle @circleTextClass">
+                    <div class="bmi-circle-label">PHÂN LOẠI</div>
+                    <div class="bmi-circle-value">
+                        @(Model?.Bmi.HasValue == true ? (string.IsNullOrEmpty(catText) ? "-" : catText) : "-")
+                    </div>
+                </div>
+
+                <div class="bmi-circle secondary">
+                    <div class="bmi-circle-label">BMI</div>
+                    <div class="bmi-circle-value">
+                        @(Model?.Bmi.HasValue == true ? Model.Bmi.Value.ToString("0.00") : "--")
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FORM + KẾT QUẢ -->
+        <div class="bmi-main-grid">
+
+            <!-- FORM -->
+            <div class="bmi-card">
+                <div class="bmi-card-header">
+                    <div class="bmi-card-icon secondary">
+                        <i class="bi bi-rulers"></i>
+                    </div>
+                    <div>
+                        <div class="bmi-card-title">Nhập thông tin</div>
+                        <div class="bmi-card-sub">Chiều cao, cân nặng sẽ được lưu vào lịch sử BMI của bạn.</div>
+                    </div>
+                </div>
+
+                <!-- ✅ Validation Summary (để thấy lỗi ModelState.AddModelError("")) -->
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+                <form asp-action="Bmi" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label asp-for="HeightCm" class="form-label">Chiều cao (cm)</label>
+                        <input asp-for="HeightCm"
+                               class="form-control bmi-input"
+                               type="number"
+                               step="0.01"
+                               placeholder="VD: @(defaultHeight ?? 170)" />
+                        <span asp-validation-for="HeightCm" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="WeightKg" class="form-label">Cân nặng (kg)</label>
+                        <input asp-for="WeightKg"
+                               class="form-control bmi-input"
+                               type="number"
+                               step="0.01"
+                               placeholder="VD: @(defaultWeight ?? 65)" />
+                        <span asp-validation-for="WeightKg" class="text-danger"></span>
+                    </div>
+
+                    <button type="submit" class="btn-bmi-primary">
+                        📊 Tính BMI và lưu lịch sử
+                    </button>
+                </form>
+            </div>
+
+            <!-- KẾT QUẢ CHI TIẾT -->
+            <div class="bmi-card">
+                <div class="bmi-card-header">
+                    <div class="bmi-card-icon">
+                        <i class="bi bi-clipboard2-pulse"></i>
+                    </div>
+                    <div>
+                        <div class="bmi-card-title">Kết quả phân tích</div>
+                        <div class="bmi-card-sub">Biểu đồ và lời khuyên sẽ thay đổi theo chỉ số BMI của bạn.</div>
+                    </div>
+                </div>
+
+                @if (Model?.Bmi.HasValue == true)
+                {
+                    <div class="mb-3">
+                        <div class="bmi-result-heading">
+                            Kết quả của bạn: <strong>@Model.Category</strong>
+                            @if (!string.IsNullOrEmpty(badgeClass))
+                            {
+                                <span class="bmi-badge-status @badgeClass">
+                                    <i class="bi bi-activity"></i>
+                                    BMI @Model.Bmi.Value.ToString("0.00")
+                                </span>
+                            }
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(Model.CompareTextHtml))
+                        {
+                            <div class="mb-2">
+                                @Html.Raw(Model.CompareTextHtml)
+                            </div>
+                        }
+
+                        <p class="bmi-section-text">@Model.Risk</p>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="bmi-scale-bar">
+                            @{
+                                var bmi = Model.Bmi.Value;
+                                var min = 15m;
+                                var max = 40m;
+                                var clamped = Math.Min(max, Math.Max(min, bmi));
+                                var percent = (double)((clamped - min) / (max - min)) * 100.0;
+                            }
+                            <div class="bmi-scale-marker" style="left:@percent%;"></div>
+                        </div>
+
+                        <ul class="bmi-legend-list">
+                            <li><span class="bmi-dot bmi-dot-under"></span> Dưới 18,5: Thiếu cân</li>
+                            <li><span class="bmi-dot bmi-dot-normal"></span> 18,5 – 24,9: Bình thường</li>
+                            <li><span class="bmi-dot bmi-dot-over"></span> 25 – 29,9: Thừa cân</li>
+                            <li><span class="bmi-dot bmi-dot-obese"></span> ≥ 30: Béo phì</li>
+                        </ul>
+                    </div>
+
+                    <div class="mb-3">
+                        <h4 class="bmi-section-title">Điều này có ý nghĩa gì với bạn?</h4>
+                        <div class="bmi-section-text">
+                            @Html.Raw(Model.MeaningText ?? string.Empty)
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <h4 class="bmi-section-title">Gợi ý thay đổi lối sống tổng quát</h4>
+                        <ul class="bmi-section-text">
+                            @if (Model.LifestyleTips != null && Model.LifestyleTips.Count > 0)
+                            {
+                                foreach (var tip in Model.LifestyleTips)
+                                {
+                                    <li>@tip</li>
+                                }
+                            }
+                            else
+                            {
+                                <li>Ưu tiên thực phẩm tươi, giàu chất xơ (rau, trái cây, ngũ cốc nguyên hạt).</li>
+                                <li>Hạn chế đồ chiên rán, nhiều đường, nước ngọt có gas và đồ ăn nhanh.</li>
+                                <li>Vận động ít nhất 150 phút/tuần (đi bộ nhanh, đạp xe, bơi lội...).</li>
+                                <li>Ngủ đủ giấc, giảm stress, hạn chế thức khuya.</li>
+                                <li>Theo dõi cân nặng định kỳ 1–2 tuần/lần để quan sát xu hướng.</li>
+                            }
+                        </ul>
+                    </div>
+                }
+                else
+                {
+                    <p class="bmi-section-text">
+                        Hãy nhập chiều cao và cân nặng, sau đó bấm
+                        <strong>“Tính BMI và lưu lịch sử”</strong> để xem kết quả phân tích chi tiết.
+                    </p>
+                }
+            </div>
+        </div>
+
+        <!-- LỊCH SỬ BMI (CÓ PHÂN TRANG) -->
+        <div class="bmi-card bmi-history-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="bmi-card-icon secondary" style="width:28px;height:28px;font-size:1rem;">
+                        <i class="bi bi-journal-medical"></i>
+                    </div>
+                    <div class="bmi-card-title mb-0">📚 Lịch sử BMI</div>
+                </div>
+            </div>
+
+            @if (Model?.History == null || Model.History.Count == 0)
+            {
+                <p class="bmi-section-text mb-0">Chưa có lịch sử BMI nào. Hãy tính BMI lần đầu nhé.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover bmi-history-table">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Ngày</th>
+                                <th>BMI</th>
+                                <th>Phân loại</th>
+                                <th>Chiều cao (cm)</th>
+                                <th>Cân nặng (kg)</th>
+                                <th>Chi tiết</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var item in Model.History)
+                        {
+                            var dotClass = "bmi-dot-normal";
+                            if (item.Bmi < 18.5m) dotClass = "bmi-dot-under";
+                            else if (item.Bmi >= 25m && item.Bmi < 30m) dotClass = "bmi-dot-over";
+                            else if (item.Bmi >= 30m) dotClass = "bmi-dot-obese";
+
+                            <tr>
+                                <td>@item.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@item.Bmi.ToString("0.00")</td>
+                                <td>
+                                    <span class="bmi-dot @dotClass"></span>
+                                    @item.Category
+                                </td>
+                                <td>@item.HeightCm</td>
+                                <td>@item.WeightKg</td>
+                                <td>
+                                    <a class="btn btn-sm btn-outline-primary"
+                                       asp-action="BmiDetail"
+                                       asp-route-id="@item.Id">Xem</a>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+
+                @if (Model.TotalPages > 1)
+                {
+                    <div class="d-flex justify-content-between align-items-center mt-2">
+                        <span class="text-muted" style="font-size:.85rem;">
+                            Trang @Model.CurrentPage / @Model.TotalPages
+                        </span>
+
+                        <nav>
+                            <ul class="pagination pagination-sm mb-0">
+                                <li class="page-item @(Model.CurrentPage <= 1 ? "disabled" : "")">
+                                    <a class="page-link" asp-action="Bmi" asp-route-page="@(Model.CurrentPage - 1)">« Trước</a>
+                                </li>
+
+                                @for (int i = 1; i <= Model.TotalPages; i++)
+                                {
+                                    if (i == Model.CurrentPage)
+                                    {
+                                        <li class="page-item active"><span class="page-link">@i</span></li>
+                                    }
+                                    else if (i == 1 || i == Model.TotalPages || Math.Abs(i - Model.CurrentPage) <= 1)
+                                    {
+                                        <li class="page-item"><a class="page-link" asp-action="Bmi" asp-route-page="@i">@i</a></li>
+                                    }
+                                }
+
+                                <li class="page-item @(Model.CurrentPage >= Model.TotalPages ? "disabled" : "")">
+                                    <a class="page-link" asp-action="Bmi" asp-route-page="@(Model.CurrentPage + 1)">Tiếp »</a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                }
+            }
+        </div>
+
+        <!-- MẸO & LỜI KHUYÊN (ACCORDION) -->
+        <div class="bmi-card bmi-tip-card bmi-group-@bmiGroupKey">
+            <h3 class="bmi-section-title mb-3">Mẹo và lời khuyên cho bạn</h3>
+            <p class="bmi-section-text">
+                Lời khuyên bên dưới sẽ được tinh chỉnh theo nhóm BMI của bạn (nếu đã tính BMI).
+            </p>
+
+            <div class="accordion mt-3" id="bmiTipsAccordion">
+
+                <!-- 1. TIM MẠCH -->
+                <div class="accordion-item mb-2">
+                    <h2 class="accordion-header" id="tip1Heading">
+                        <button class="accordion-button bmi-accordion-button" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#tip1"
+                                aria-expanded="true" aria-controls="tip1">
+                            ❤️ Sức khỏe tim mạch
+                        </button>
+                    </h2>
+                    <div id="tip1" class="accordion-collapse collapse show" aria-labelledby="tip1Heading" data-bs-parent="#bmiTipsAccordion">
+                        <div class="accordion-body bmi-section-text">
+                            @if (!string.IsNullOrWhiteSpace(Model?.HeartTip)) { @Html.Raw(Model.HeartTip) }
+                            else { <span class="text-muted">Chưa có nội dung.</span> }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. DINH DƯỠNG -->
+                <div class="accordion-item mb-2">
+                    <h2 class="accordion-header" id="tip2Heading">
+                        <button class="accordion-button collapsed bmi-accordion-button" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#tip2"
+                                aria-expanded="false" aria-controls="tip2">
+                            🥗 Dinh dưỡng
+                        </button>
+                    </h2>
+                    <div id="tip2" class="accordion-collapse collapse" aria-labelledby="tip2Heading" data-bs-parent="#bmiTipsAccordion">
+                        <div class="accordion-body bmi-section-text">
+                            @if (!string.IsNullOrWhiteSpace(Model?.NutritionTip)) { @Html.Raw(Model.NutritionTip) }
+                            else { <span class="text-muted">Chưa có nội dung.</span> }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. TÂM LÝ -->
+                <div class="accordion-item mb-2">
+                    <h2 class="accordion-header" id="tip3Heading">
+                        <button class="accordion-button collapsed bmi-accordion-button" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#tip3"
+                                aria-expanded="false" aria-controls="tip3">
+                            🧠 Sức khỏe tâm lý
+                        </button>
+                    </h2>
+                    <div id="tip3" class="accordion-collapse collapse" aria-labelledby="tip3Heading" data-bs-parent="#bmiTipsAccordion">
+                        <div class="accordion-body bmi-section-text">
+                            @if (!string.IsNullOrWhiteSpace(Model?.MentalTip)) { @Html.Raw(Model.MentalTip) }
+                            else { <span class="text-muted">Chưa có nội dung.</span> }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. HOẠT ĐỘNG THỂ CHẤT -->
+                <div class="accordion-item mb-2">
+                    <h2 class="accordion-header" id="tip4Heading">
+                        <button class="accordion-button collapsed bmi-accordion-button" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#tip4"
+                                aria-expanded="false" aria-controls="tip4">
+                            🚶 Hoạt động thể chất
+                        </button>
+                    </h2>
+                    <div id="tip4" class="accordion-collapse collapse" aria-labelledby="tip4Heading" data-bs-parent="#bmiTipsAccordion">
+                        <div class="accordion-body bmi-section-text">
+                            @if (!string.IsNullOrWhiteSpace(Model?.ActivityTip)) { @Html.Raw(Model.ActivityTip) }
+                            else { <span class="text-muted">Chưa có nội dung.</span> }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. GIẤC NGỦ -->
+                <div class="accordion-item mb-0">
+                    <h2 class="accordion-header" id="tip5Heading">
+                        <button class="accordion-button collapsed bmi-accordion-button" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#tip5"
+                                aria-expanded="false" aria-controls="tip5">
+                            🌙 Giấc ngủ
+                        </button>
+                    </h2>
+                    <div id="tip5" class="accordion-collapse collapse" aria-labelledby="tip5Heading" data-bs-parent="#bmiTipsAccordion">
+                        <div class="accordion-body bmi-section-text">
+                            @if (!string.IsNullOrWhiteSpace(Model?.SleepTip)) { @Html.Raw(Model.SleepTip) }
+                            else { <span class="text-muted">Chưa có nội dung.</span> }
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

@@ -1,0 +1,300 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Personal Habits</title>
+
+    <!-- Bootstrap -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/PersonalHabits.Web.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            transition: background 0.4s ease, color 0.4s ease;
+            background-color: #F9FAFB;
+        }
+
+        /* ==================== NAVBAR ==================== */
+        .navbar {
+            backdrop-filter: blur(10px);
+            background-color: rgba(255, 255, 255, 0.9) !important;
+            transition: background 0.4s ease;
+        }
+
+        .navbar-brand i {
+            color: #43A047;
+        }
+
+        /* ==================== USER MENU ==================== */
+        .user-menu {
+            position: relative;
+            display: inline-block;
+        }
+
+        #userIcon {
+            cursor: pointer;
+            font-size: 1.8rem;
+            color: #2E4053;
+            transition: color 0.3s, transform 0.2s;
+        }
+
+        #userIcon:hover {
+            color: #43A047;
+            transform: scale(1.1);
+        }
+
+        .user-dropdown {
+            display: none;
+            opacity: 0;
+            transform: translateY(-10px);
+            position: absolute;
+            right: 0;
+            top: 45px;
+            border-radius: 14px;
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.15);
+            padding: 10px 0;
+            width: 230px;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            transition: all 0.4s ease, background 0.4s ease, color 0.4s ease;
+        }
+
+        .user-dropdown.show {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Light mode */
+        body:not(.dark-mode) .user-dropdown {
+            background: linear-gradient(180deg, #ffffff 0%, #F1F8E9 100%);
+            color: #2E4053;
+            border: 1px solid #C8E6C9;
+        }
+
+        body:not(.dark-mode) .user-dropdown a,
+        body:not(.dark-mode) .user-dropdown button {
+            color: #2E4053;
+        }
+
+        body:not(.dark-mode) .user-dropdown a:hover,
+        body:not(.dark-mode) .user-dropdown button:hover {
+            background: #E8F5E9;
+            color: #1B5E20;
+        }
+
+        /* Dark mode */
+        body.dark-mode {
+            background-color: #121212;
+            color: #f5f5f5;
+        }
+
+        body.dark-mode .navbar {
+            background-color: rgba(20, 20, 30, 0.9) !important;
+        }
+
+        body.dark-mode .user-dropdown {
+            background: linear-gradient(180deg, #232038 0%, #0d1117 100%);
+            border: 1px solid #2E7D32;
+            color: #E0E0E0;
+            box-shadow: 0 0 10px rgba(46, 125, 50, 0.4);
+        }
+
+        body.dark-mode .user-dropdown a,
+        body.dark-mode .user-dropdown button {
+            color: #E0E0E0;
+        }
+
+        body.dark-mode .user-dropdown a:hover,
+        body.dark-mode .user-dropdown button:hover {
+            background-color: rgba(46, 125, 50, 0.3);
+            color: #fff;
+        }
+
+        /* ==================== TOÀN CỤC DARK MODE ==================== */
+        body.dark-mode {
+            background: linear-gradient(135deg, #1E1E2E, #121212) !important;
+            color: #E0E0E0 !important;
+        }
+
+        /* Làm tối khung nội dung */
+        body.dark-mode .profile-container,
+        body.dark-mode .chart-container,
+        body.dark-mode .feature-card,
+        body.dark-mode .quote-section,
+        body.dark-mode .stat-box,
+        body.dark-mode .edit-profile-container {
+            background: #1E1E2E !important;
+            color: #E0E0E0 !important;
+            box-shadow: 0 0 15px rgba(0, 255, 127, 0.1) !important;
+        }
+
+        /* Làm tối khung thông tin người dùng */
+        body.dark-mode .info-box {
+            background: #2A2A3A !important;
+            color: #E0E0E0 !important;
+        }
+
+        /* Làm tối các nhãn và biểu đồ */
+        body.dark-mode .info-label,
+        body.dark-mode .stat-title,
+        body.dark-mode .progress-label {
+            color: #A5D6A7 !important;
+        }
+
+        body.dark-mode .progress-bar {
+            background: #2E7D32 !important;
+        }
+
+        body.dark-mode .progress-fill {
+            background: linear-gradient(to right, #66BB6A, #43A047) !important;
+        }
+
+        /* Dark mode cho biểu đồ Chart.js */
+        body.dark-mode canvas {
+            background-color: #1E1E2E !important;
+        }
+
+        /* Nút bấm */
+        body.dark-mode .btn-edit,
+        body.dark-mode .btn-save {
+            background: linear-gradient(to right, #2E7D32, #66BB6A) !important;
+            color: #fff !important;
+        }
+
+        /* Menu item */
+        .user-dropdown a,
+        .user-dropdown button {
+            display: block;
+            width: 100%;
+            text-align: left;
+            background: none;
+            border: none;
+            padding: 10px 18px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            text-decoration: none !important;
+            border-radius: 8px;
+        }
+
+        .logout-btn {
+            color: #D32F2F !important;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+<header>
+    <nav class="navbar navbar-expand-sm navbar-light fixed-top shadow-sm">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">
+                <i class="bi bi-activity"></i> Personal Habits
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                    aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav align-items-center">
+                    @if (SignInManager.IsSignedIn(User))
+                    {
+                        <li class="nav-item user-menu">
+                            <i class="bi bi-person-circle" id="userIcon" title="Tài khoản"></i>
+
+                            <div class="user-dropdown" id="userDropdown">
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <a asp-controller="Admin" asp-action="Dashboard">📊 Admin Dashboard</a>
+                                    <a asp-controller="Admin" asp-action="Users">👥 Quản lý người dùng</a>
+                                    <a asp-controller="HabitEntries" asp-action="Index">📋 Habit Entries</a>
+                                    <hr />
+                                }
+
+                                <a asp-controller="Account" asp-action="Profile">👤 Thông tin cá nhân</a>
+                                <button id="toggleTheme">🌙 Chế độ sáng/tối</button>
+                                <a asp-controller="Account" asp-action="ChangePassword">🔐 Đổi mật khẩu</a>
+                                <form asp-controller="Account" asp-action="Logout" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="logout-btn">🚪 Đăng xuất</button>                                   
+                                </form>
+                            </div>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Account" asp-action="Login">
+                                <i class="bi bi-box-arrow-in-right"></i> Đăng nhập
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Account" asp-action="Register">
+                                <i class="bi bi-person-plus"></i> Đăng ký
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<!-- Nội dung -->
+<div class="container mt-5 pt-4">
+    <main role="main" class="pb-4">
+        @RenderBody()
+    </main>
+</div>
+
+<!-- Scripts -->
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+
+<script>
+    const userIcon = document.getElementById('userIcon');
+    const dropdown = document.getElementById('userDropdown');
+
+    if (userIcon && dropdown) {
+        userIcon.addEventListener('click', () => {
+            dropdown.classList.toggle('show');
+        });
+        document.addEventListener('click', (e) => {
+            if (!userIcon.contains(e.target) && !dropdown.contains(e.target)) {
+                dropdown.classList.remove('show');
+            }
+        });
+    }
+
+    // 🔹 Dark mode toggle
+    const toggleTheme = document.getElementById('toggleTheme');
+    if (toggleTheme) {
+        toggleTheme.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            const mode = document.body.classList.contains('dark-mode') ? 'dark' : 'light';
+            localStorage.setItem('theme', mode);
+            document.body.animate([{ opacity: 0.6 }, { opacity: 1 }], { duration: 300, easing: 'ease-in-out' });
+        });
+    }
+
+    if (localStorage.getItem('theme') === 'dark') {
+        document.body.classList.add('dark-mode');
+    }   
+</script>
+
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

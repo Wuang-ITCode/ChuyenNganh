@@ -1,0 +1,12 @@
+D:\PersonalHabits\PersonalHabits.Domain\bin\Debug\net8.0\PersonalHabits.Domain.deps.json
+D:\PersonalHabits\PersonalHabits.Domain\bin\Debug\net8.0\PersonalHabits.Domain.dll
+D:\PersonalHabits\PersonalHabits.Domain\bin\Debug\net8.0\PersonalHabits.Domain.pdb
+D:\PersonalHabits\PersonalHabits.Domain\obj\Debug\net8.0\PersonalHabits.Domain.csproj.AssemblyReference.cache
+D:\PersonalHabits\PersonalHabits.Domain\obj\Debug\net8.0\PersonalHabits.Domain.GeneratedMSBuildEditorConfig.editorconfig
+D:\PersonalHabits\PersonalHabits.Domain\obj\Debug\net8.0\PersonalHabits.Domain.AssemblyInfoInputs.cache
+D:\PersonalHabits\PersonalHabits.Domain\obj\Debug\net8.0\PersonalHabits.Domain.AssemblyInfo.cs
+D:\PersonalHabits\PersonalHabits.Domain\obj\Debug\net8.0\PersonalHabits.Domain.csproj.CoreCompileInputs.cache
+D:\PersonalHabits\PersonalHabits.Domain\obj\Debug\net8.0\PersonalHabits.Domain.dll
+D:\PersonalHabits\PersonalHabits.Domain\obj\Debug\net8.0\refint\PersonalHabits.Domain.dll
+D:\PersonalHabits\PersonalHabits.Domain\obj\Debug\net8.0\PersonalHabits.Domain.pdb
+D:\PersonalHabits\PersonalHabits.Domain\obj\Debug\net8.0\ref\PersonalHabits.Domain.dll

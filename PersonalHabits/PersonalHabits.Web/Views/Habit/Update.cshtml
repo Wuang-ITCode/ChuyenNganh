@@ -1,0 +1,42 @@
+﻿@model PersonalHabits.Web.Models.Habits.HabitViewModel
+@{
+    ViewData["Title"] = "Cập nhật thói quen";
+}
+
+<div class="container mt-4">
+
+    <h2 class="fw-bold text-primary mb-3">✍ Cập nhật thói quen hôm nay</h2>
+
+    <form method="post">
+        <div class="card shadow p-4" style="border-radius:20px;">
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Giấc ngủ (giờ):</label>
+                <input asp-for="SleepHours" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Thời gian tập luyện (phút):</label>
+                <input asp-for="WorkoutMinutes" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Nước uống (ml):</label>
+                <input asp-for="WaterMl" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Ghi chú ăn uống:</label>
+                <textarea asp-for="DietNote" class="form-control" rows="3"></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Ghi chú khác:</label>
+                <textarea asp-for="OtherNotes" class="form-control" rows="3"></textarea>
+            </div>
+
+            <button class="btn btn-success px-4" style="border-radius:30px;">Lưu</button>
+            <a asp-action="Index" class="btn btn-secondary ms-2" style="border-radius:30px;">Hủy</a>
+        </div>
+    </form>
+</div>

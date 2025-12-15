@@ -1,0 +1,593 @@
+﻿@model PersonalHabits.Web.Models.AdviceViewModel
+@{
+    ViewData["Title"] = "Gợi ý";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .hero-banner {
+        background: linear-gradient(120deg, #E3F2FD, #FFF);
+        border-radius: 26px;
+        padding: 40px 50px;
+        display: flex;
+        gap: 40px;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 10px 25px rgba(0,0,0,.08);
+        margin-bottom: 40px;
+    }
+
+    .hero-text {
+        flex: 1;
+    }
+
+    .hero-text h1 {
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: #0D47A1;
+        margin-bottom: 10px;
+    }
+
+    .hero-text p {
+        color: #455A64;
+        font-size: 1rem;
+        max-width: 480px;
+    }
+
+    .hero-tag {
+        background: #fff;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: .9rem;
+        box-shadow: 0 4px 10px rgba(0,0,0,.1);
+        display: inline-block;
+        margin-bottom: 8px;
+        color: #0277BD;
+        font-weight: 600;
+    }
+
+    .hero-img-wrapper {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        max-height: 280px;
+    }
+
+    .hero-img {
+        width: 100%;
+        height: 100%;
+        max-width: 420px;
+        border-radius: 28px;
+        box-shadow: 0 10px 24px rgba(0,0,0,.12);
+        object-fit: cover;
+    }
+
+    .advice-section-title {
+        font-size: 1.6rem;
+        font-weight: 700;
+        margin-bottom: 18px;
+        color: #1B5E20;
+    }
+
+    .advice-card {
+        background: #ffffff;
+        border-radius: 20px;
+        padding: 22px 26px;
+        box-shadow: 0 10px 22px rgba(0,0,0,.06);
+        margin-bottom: 24px;
+        transition: .2s;
+    }
+
+    .advice-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 26px rgba(0,0,0,.12);
+    }
+
+    .accordion-button {
+        background: #F1F8E9 !important;
+        font-weight: 600;
+    }
+
+    .accordion-button:not(.collapsed) {
+        color: #2E7D32;
+    }
+
+    /* ====== SECTION THỰC ĐƠN DINH DƯỠNG + BMI ====== */
+    .nutrition-wrapper {
+        background: #ffffff;
+        border-radius: 22px;
+        box-shadow: 0 10px 22px rgba(0,0,0,.06);
+        padding: 22px 24px 26px;
+        margin-bottom: 28px;
+    }
+
+    .nutrition-title {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #C62828;
+        text-align: center;
+        margin-bottom: 12px;
+    }
+
+    .nutrition-subtitle {
+        text-align: center;
+        color: #607D8B;
+        font-size: .95rem;
+        margin-bottom: 20px;
+    }
+
+    .nutrition-tabs {
+        display: inline-flex;
+        gap: 8px;
+        background: #F5F5F5;
+        padding: 5px;
+        border-radius: 999px;
+        margin: 0 auto 18px;
+    }
+
+    .nutrition-tab-btn {
+        border: none;
+        background: transparent;
+        padding: 8px 18px;
+        border-radius: 999px;
+        font-size: .9rem;
+        font-weight: 600;
+        color: #455A64;
+        cursor: pointer;
+        transition: .2s;
+        white-space: nowrap;
+    }
+
+    .nutrition-tab-btn.active {
+        background: #FFEBEE;
+        color: #C62828;
+        box-shadow: 0 4px 10px rgba(0,0,0,.08);
+    }
+
+    .nutrition-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 16px;
+        margin-top: 12px;
+    }
+
+    .nutrition-card {
+        border-radius: 18px;
+        padding: 14px 14px 16px;
+        background: #FFF8F9;
+        border: 1px solid #FFE4E7;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 8px;
+    }
+
+    .nutrition-icon {
+        width: 82px;
+        height: 82px;
+        border-radius: 50%;
+        background: #FF8A80;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 2rem;
+        margin-bottom: 4px;
+    }
+
+     .nutrition-card-title {
+        font-weight: 600;
+        color: #e53935 !important;
+        font-size: .95rem;
+    }
+
+    .nutrition-card-text {
+        font-size: .85rem;
+        color: #546E7A;
+        min-height: 36px;
+    }
+
+    /* Danh sách món ăn cho card Bổ máu */
+    .nutrition-dish-list {
+        list-style: none;
+        padding-left: 0;
+        margin: 4px 0 0;
+        font-size: .82rem;
+        color: #37474F;
+        text-align: left;
+        width: 100%;
+    }
+
+    .nutrition-dish-list li::before {
+        content: "• ";
+        color: #EF5350;
+        margin-right: 4px;
+    }
+
+    .nutrition-more-btn {
+        margin-top: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: none;
+        background: #FFCDD2;
+        color: #C62828;
+        font-size: .78rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .nutrition-tag {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: #FFF;
+        border: 1px solid #FFCDD2;
+        color: #C62828;
+        font-size: .75rem;
+        font-weight: 600;
+        margin-top: 2px;
+    }
+
+    .nutrition-tab-pane { display: none; }
+    .nutrition-tab-pane.active { display: block; }
+
+    @@media (max-width: 992px) {
+        .hero-banner {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .hero-img-wrapper {
+            width: 100%;
+            justify-content: center;
+            margin-top: 16px;
+        }
+
+        .hero-img {
+            max-width: 100%;
+        }
+    }
+</style>
+
+<div class="container py-4">
+
+    <!-- 📌 HERO BANNER -->
+    <div class="hero-banner">
+        <div class="hero-text">
+            <div class="hero-tag">Chăm sóc sức khỏe mỗi ngày</div>
+            <h1>Gợi ý &amp; Thực đơn dinh dưỡng cho bạn</h1>
+
+            @if (Model.LatestBmi.HasValue)
+            {
+                <p>
+                    BMI gần nhất: <strong>@Model.LatestBmi</strong>
+                    — @Model.BmiCategory
+                    <br />
+                    Các gợi ý dưới đây được cá nhân hóa để phù hợp với chỉ số cơ thể của bạn.
+                </p>
+            }
+            else
+            {
+                <p>Hãy nhập chỉ số BMI để nhận được gợi ý phù hợp hơn.</p>
+            }
+        </div>
+
+        <div class="hero-img-wrapper">
+            <img src="~/images/health_family.png" class="hero-img" />
+        </div>
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- 2 KHUNG TRÊN CÙNG 1 HÀNG: ĂN UỐNG & BÀI TẬP          -->
+    <!-- ===================================================== -->
+    <div class="row g-3 mb-4">
+        <!-- Gợi ý chế độ ăn uống -->
+        <div class="col-lg-6">
+            <div class="advice-card h-100">
+                <h3 class="advice-section-title">
+                    <i class="bi bi-egg-fried me-2"></i>
+                    Gợi ý chế độ ăn uống
+                </h3>
+
+                @if (Model.MealPlans != null && Model.MealPlans.Any())
+                {
+                    <div class="accordion" id="mealAccordion">
+                        @for (int i = 0; i < Model.MealPlans.Count; i++)
+                        {
+                            var meal = Model.MealPlans[i];
+                            var collapseId = $"mealCollapse{i}";
+                            var headingId = $"mealHeading{i}";
+
+                            <div class="accordion-item mb-2 rounded">
+                                <h2 class="accordion-header" id="@headingId">
+                                    <button class="accordion-button @(i > 0 ? "collapsed" : "")"
+                                            type="button"
+                                            data-bs-toggle="collapse"
+                                            data-bs-target="#@collapseId"
+                                            aria-expanded="@(i == 0 ? "true" : "false")"
+                                            aria-controls="@collapseId">
+                                        @meal.Name
+                                        <span class="badge bg-light text-dark ms-2">@meal.BmiCategory</span>
+                                    </button>
+                                </h2>
+
+                                <div id="@collapseId"
+                                     class="accordion-collapse collapse @(i == 0 ? "show" : "")"
+                                     aria-labelledby="@headingId"
+                                     data-bs-parent="#mealAccordion">
+                                    <div class="accordion-body">
+                                        @if (!string.IsNullOrWhiteSpace(meal.Description))
+                                        {
+                                            <p class="text-muted">@meal.Description</p>
+                                        }
+                                        <div>@Html.Raw(meal.Detail)</div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted">Chưa có mẫu thực đơn phù hợp.</p>
+                }
+            </div>
+        </div>
+
+        <!-- Gợi ý bài tập -->
+        <div class="col-lg-6">
+            <div class="advice-card h-100">
+                <h3 class="advice-section-title text-primary">
+                    <i class="bi bi-activity me-2"></i>
+                    Gợi ý bài tập
+                </h3>
+
+                @if (Model.Workouts != null && Model.Workouts.Any())
+                {
+                    <div class="accordion" id="workoutAccordion">
+                        @for (int i = 0; i < Model.Workouts.Count; i++)
+                        {
+                            var w = Model.Workouts[i];
+                            var collapseId = $"workoutCollapse{i}";
+                            var headingId = $"workoutHeading{i}";
+
+                            <div class="accordion-item mb-2 rounded">
+                                <h2 class="accordion-header" id="@headingId">
+                                    <button class="accordion-button @(i > 0 ? "collapsed" : "")"
+                                            type="button"
+                                            data-bs-toggle="collapse"
+                                            data-bs-target="#@collapseId"
+                                            aria-expanded="@(i == 0 ? "true" : "false")"
+                                            aria-controls="@collapseId">
+                                        @w.Name
+                                        <span class="badge bg-light text-dark ms-2">@w.BmiCategory</span>
+                                    </button>
+                                </h2>
+
+                                <div id="@collapseId"
+                                     class="accordion-collapse collapse @(i == 0 ? "show" : "")"
+                                     aria-labelledby="@headingId"
+                                     data-bs-parent="#workoutAccordion">
+                                    <div class="accordion-body">
+                                        @if (!string.IsNullOrWhiteSpace(w.Description))
+                                        {
+                                            <p class="text-muted">@w.Description</p>
+                                        }
+                                        <div>@Html.Raw(w.Detail)</div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted">Chưa có mẫu bài tập phù hợp.</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- 🔥 THỰC ĐƠN DINH DƯỠNG + THỰC ĐƠN THEO BMI -->
+    <div class="nutrition-wrapper">
+        <div class="nutrition-title">Thực đơn gợi ý cho sức khỏe</div>
+        <div class="nutrition-subtitle">
+            Chọn loại thực đơn để xem gợi ý món ăn tốt cho mục tiêu sức khỏe hoặc phù hợp với BMI hiện tại của bạn.
+        </div>
+
+        <div class="d-flex justify-content-center mb-2">
+            <div class="nutrition-tabs">
+                <button type="button"
+                        class="nutrition-tab-btn active"
+                        data-target="#tab-nutrition">
+                    Thực đơn dinh dưỡng
+                </button>
+                <button type="button"
+                        class="nutrition-tab-btn"
+                        data-target="#tab-bmi">
+                    Thực đơn theo BMI
+                </button>
+            </div>
+        </div>
+
+        <!-- Tab: Thực đơn dinh dưỡng -->
+        <div id="tab-nutrition" class="nutrition-tab-pane active">
+            <div class="nutrition-grid">
+                <!-- ===== CARD BỔ MÁU ===== -->
+                <div class="nutrition-card">
+                    <div class="nutrition-icon">🩸</div>
+                    <div class="nutrition-card-title text-danger">Bổ máu</div>
+                    <div class="nutrition-card-text">
+                        Thực đơn giàu sắt, vitamin B12 giúp tăng cường tạo máu.
+                    </div>
+
+                    <!-- Nút chuyển sang trang danh sách món bổ máu -->
+                    <a asp-controller="BloodMenu" asp-action="Index"
+                       class="btn btn-danger w-100 mt-auto"
+                       style="border-radius: 999px; font-weight:600;">
+                       Xem thực đơn
+                    </a>
+                </div>
+
+                <!--===== CARD GIẢM KHỐI MỠ THỪA ====-->
+                <div class="nutrition-card">
+                    <div class="nutrition-icon">🔥</div>
+                    <div class="nutrition-card-title">Giảm khối mỡ thừa</div>
+                    <div class="nutrition-card-text">
+                        Thực đơn ít đường, ít chất béo xấu, giàu chất xơ.
+                    </div>
+
+                    <!-- Nút chuyển sang trang danh sách món giảm khối mỡ thừa -->
+                    <a asp-controller="FatLossMenu" asp-action="Index"
+                       class="btn btn-danger w-100 mt-auto"
+                       style="border-radius: 999px; font-weight:600;">
+                       Xem thực đơn
+                    </a>
+                </div>
+
+                <!--==== CARD HỖ TRỢ TRÍ NÃO ====-->
+                <div class="nutrition-card">
+                    <div class="nutrition-icon">🧠</div>
+                    <div class="nutrition-card-title">Hỗ trợ trí não</div>
+                    <div class="nutrition-card-text">
+                        Tập trung vào omega-3, vitamin nhóm B, chất béo tốt.
+                    </div>
+
+                    <!-- Nút chuyển sang trang danh sách món Hỗ trợ trí não -->
+                    <a asp-controller="BrainMenu" asp-action="Index"
+                       class="btn btn-danger w-100 mt-auto"
+                       style="border-radius: 999px; font-weight:600;">
+                        Xem thực đơn
+                    </a>
+                </div>
+
+                <!--==== CARD GAN KHỎE MẠNH ====-->
+                <div class="nutrition-card">
+                    <div class="nutrition-icon">🫁</div>
+                    <div class="nutrition-card-title">Gan khỏe mạnh</div>
+                    <div class="nutrition-card-text">
+                        Thực đơn thanh lọc, ít rượu bia, nhiều rau củ quả.
+                    </div>
+
+                     <!-- Nút chuyển sang trang danh sách món Gan khỏe mạnh -->
+                    <a asp-controller="LiverMenu" asp-action="Index"
+                       class="btn btn-danger w-100 mt-auto"
+                       style="border-radius: 999px; font-weight:600;">
+                        Xem thực đơn
+                    </a>
+                </div>
+
+                <!--==== CARD THẬN KHỎE MẠNH ====-->
+                <div class="nutrition-card">
+                    <div class="nutrition-icon">🩺</div>
+                    <div class="nutrition-card-title">Thận khỏe mạnh</div>
+                    <div class="nutrition-card-text">
+                        Kiểm soát muối, đạm động vật, uống đủ nước.
+                    </div>
+
+                    <!-- Nút chuyển sang trang danh sách món Thận khỏe mạnh -->
+                    <a asp-controller="KidneyMenu" asp-action="Index"
+                       class="btn btn-danger w-100 mt-auto"
+                       style="border-radius: 999px; font-weight:600;">
+                        Xem thực đơn
+                    </a>
+                </div>
+
+                <!--==== CARD XÂY DỰNG CƠ XƯƠNG ====-->
+                <div class="nutrition-card">
+                    <div class="nutrition-icon">🦴</div>
+                    <div class="nutrition-card-title">Xây dựng cơ xương</div>
+                    <div class="nutrition-card-text">
+                        Giàu canxi, vitamin D và protein chất lượng cao.
+                    </div>
+
+                    <!-- Nút chuyển sang trang danh sách món Xây dựng cơ xương -->
+                    <a asp-controller="KidneyMenu" asp-action="Index"
+                       class="btn btn-danger w-100 mt-auto"
+                       style="border-radius: 999px; font-weight:600;">
+                        Xem thực đơn
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Thực đơn theo BMI -->
+        <div id="tab-bmi" class="nutrition-tab-pane">
+            <div class="nutrition-grid">
+
+                <!--==== CARD BMI THẤP(GẦY) ====-->
+                <div class="nutrition-card">
+                    <div class="nutrition-icon">📉</div>
+                    <div class="nutrition-card-title">BMI thấp (gầy)</div>
+                    <div class="nutrition-card-text">
+                        Tăng năng lượng lành mạnh, ưu tiên carbs &amp; protein tốt.
+                    </div>
+                    <span class="nutrition-tag">Tăng cân an toàn</span>
+
+                     <!-- Nút chuyển sang trang danh sách món BMI thấp(gầy) -->
+                    <a asp-controller="BmiLowMenu" asp-action="Index"
+                       class="btn btn-danger w-100 mt-auto"
+                       style="border-radius: 999px; font-weight:600;">
+                    </a>
+                </div>
+
+                <!--==== CARD BMI BÌNH THƯỜNG ====-->
+                <div class="nutrition-card">
+                    <div class="nutrition-icon">✔</div>
+                    <div class="nutrition-card-title">BMI bình thường</div>
+                    <div class="nutrition-card-text">
+                        Thực đơn cân bằng giúp duy trì cân nặng hiện tại.
+                    </div>
+                    <span class="nutrition-tag">Duy trì phong độ</span>
+
+                    <!-- Nút chuyển sang trang danh sách món BMI bình thường -->
+                    <a asp-controller="BmiNormalMenu" asp-action="Index"
+                       class="btn btn-danger w-100 mt-auto"
+                       style="border-radius: 999px; font-weight:600;">
+                    </a>
+                </div>
+
+
+                <!--==== CARD BMI CAO(THỪA CÂN/BÉO PHÌ) ====-->
+                <div class="nutrition-card">
+                    <div class="nutrition-icon">📈</div>
+                    <div class="nutrition-card-title">BMI cao (thừa cân / béo phì)</div>
+                    <div class="nutrition-card-text">
+                        Giảm dần calo, tăng rau xanh, hạn chế đường &amp; chất béo bão hòa.
+                    </div>
+                    <span class="nutrition-tag">Giảm cân bền vững</span>
+
+                    <!-- Nút chuyển sang trang danh sách món BMI cao(thừa cân/béo phì) -->
+                    <a asp-controller="BmiHighMenu" asp-action="Index"
+                       class="btn btn-danger w-100 mt-auto"
+                       style="border-radius: 999px; font-weight:600;">
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Toggle tab Thực đơn dinh dưỡng / theo BMI
+        document.querySelectorAll('.nutrition-tab-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+                document
+                    .querySelectorAll('.nutrition-tab-btn')
+                    .forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+
+                const target = this.getAttribute('data-target');
+                document
+                    .querySelectorAll('.nutrition-tab-pane')
+                    .forEach(p => p.classList.remove('active'));
+
+                const pane = document.querySelector(target);
+                if (pane) pane.classList.add('active');
+            });
+        });
+    </script>
+}

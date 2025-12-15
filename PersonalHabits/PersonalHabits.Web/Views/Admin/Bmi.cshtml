@@ -1,0 +1,194 @@
+﻿@model IEnumerable<PersonalHabits.Web.Models.Admin.AdminBmiListItemVm>
+@{
+    ViewData["Title"] = "Bản ghi BMI";
+    Layout = "_AdminLayout";
+
+    var list = Model?.ToList() ?? new List<PersonalHabits.Web.Models.Admin.AdminBmiListItemVm>();
+    var total = list.Count;
+}
+
+<style>
+    .bmi-panel {
+        margin-top: 60px;
+        padding: 26px;
+        border-radius: 22px;
+        background: linear-gradient(135deg, #e0f7fa, #e8f5e9, #ffffff);
+        box-shadow: 0 26px 48px rgba(0,0,0,0.18);
+        border: 1px solid rgba(0, 96, 100, 0.18);
+    }
+
+    .bmi-title {
+        font-size: 1.55rem;
+        font-weight: 800;
+        color: #006064;
+        margin-bottom: 2px;
+    }
+
+    .bmi-sub {
+        color: #607d8b;
+        font-size: .86rem;
+    }
+
+    .table-bmi {
+        margin-top: 14px;
+        border-radius: 18px;
+        overflow: hidden;
+        background: #fff;
+        border: 1px solid #e0e0e0;
+    }
+
+    .table-bmi thead {
+        background: linear-gradient(to right, #00838f, #00acc1);
+        color: #fff;
+    }
+
+    .table-bmi th {
+        font-weight: 700;
+        font-size: .9rem;
+        border: none !important;
+        white-space: nowrap;
+    }
+
+    .table-bmi td {
+        font-size: .9rem;
+        vertical-align: middle;
+    }
+
+    .table-bmi tbody tr:hover {
+        background: rgba(0, 172, 193, 0.06);
+    }
+
+    .table-bmi tbody tr:nth-child(even) {
+        background: rgba(241, 245, 249, 0.6);
+    }
+
+    .chip-bmi {
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: .75rem;
+        font-weight: 700;
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        letter-spacing: .02em;
+        white-space: nowrap;
+    }
+
+    .chip-thap { background: #42a5f5; }
+    .chip-binhthuong { background: #66bb6a; }
+    .chip-thuacan { background: #ffa726; }
+    .chip-beophi { background: #ef5350; }
+
+    .btn-bmi-detail {
+        border-radius: 999px;
+        padding: 6px 14px;
+        border: none;
+        font-size: .82rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #00897b, #26a69a);
+        color: #fff !important;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        box-shadow: 0 12px 24px rgba(0, 137, 123, 0.22);
+    }
+
+    .btn-bmi-detail:hover {
+        filter: brightness(1.05);
+        transform: translateY(-1px);
+        transition: .15s ease;
+    }
+
+    .bmi-badge-total {
+        background: rgba(0, 172, 193, 0.16);
+        color: #004d40;
+        border: 1px solid rgba(0, 172, 193, 0.25);
+        font-weight: 700;
+    }
+
+    .bmi-empty {
+        padding: 18px;
+        border-radius: 16px;
+        border: 1px dashed rgba(96, 125, 139, 0.45);
+        color: #607d8b;
+        background: rgba(255,255,255,.75);
+        margin-top: 14px;
+    }
+</style>
+
+<div class="bmi-panel">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <div class="bmi-title">📈 Danh sách bản ghi BMI</div>
+            <div class="bmi-sub">Toàn bộ lịch sử đo BMI của người dùng.</div>
+        </div>
+
+        <span class="badge bmi-badge-total rounded-pill px-3 py-2">
+            Tổng: @total bản ghi
+        </span>
+    </div>
+
+    @if (total == 0)
+    {
+        <div class="bmi-empty">
+            Chưa có bản ghi BMI nào.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive table-bmi">
+            <table class="table mb-0 align-middle">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Người dùng</th>
+                        <th>Thời gian</th>
+                        <th>Chiều cao (cm)</th>
+                        <th>Cân nặng (kg)</th>
+                        <th>BMI</th>
+                        <th>Phân loại</th>
+                        <th style="width: 130px;"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        var i = 1;
+                    }
+                    @foreach (var b in list)
+                    {
+                        string chipClass = "chip-binhthuong";
+                        string icon = "✅";
+
+                        if (b.Bmi < 18.5m) { chipClass = "chip-thap"; icon = "🔵"; }
+                        else if (b.Bmi >= 25m && b.Bmi < 30m) { chipClass = "chip-thuacan"; icon = "🟠"; }
+                        else if (b.Bmi >= 30m) { chipClass = "chip-beophi"; icon = "🔴"; }
+
+                        <tr>
+                            <td>@i</td>
+                            <td>@b.UserName</td>
+                            <td>@b.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@b.HeightCm</td>
+                            <td>@b.WeightKg</td>
+                            <td>@b.Bmi.ToString("0.00")</td>
+                            <td>
+                                <span class="chip-bmi @chipClass">
+                                    <span>@icon</span>
+                                    <span>@b.Category</span>
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <a asp-action="BmiDetail" asp-route-id="@b.Id" class="btn-bmi-detail">
+                                    <i class="bi bi-eye"></i> Xem
+                                </a>
+                            </td>
+                        </tr>
+
+                        i++;
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

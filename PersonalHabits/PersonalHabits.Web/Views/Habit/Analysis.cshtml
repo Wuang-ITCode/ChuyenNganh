@@ -1,0 +1,125 @@
+﻿@model PersonalHabits.Web.Models.Habits.HabitAnalysisViewModel
+@{
+    ViewData["Title"] = "Phân tích thói quen";
+}
+
+<style>
+    .card-ana {
+        border-radius: 18px;
+        box-shadow: 0 10px 24px rgba(0,0,0,0.06);
+        background: #fff;
+        padding: 20px 22px;
+        margin-bottom: 20px;
+        height: 100%; /* ✅ để các card trong 1 hàng cao bằng nhau */
+    }
+
+    .stat-value {
+        font-size: 1.6rem;
+        font-weight: 700;
+    }
+</style>
+
+<div class="container mt-4">
+    <h2 class="fw-bold text-success mb-2">📊 Phân tích thói quen cá nhân</h2>
+    <p class="text-muted">So sánh thói quen của bạn với chuẩn khoa học và gợi ý cải thiện dựa trên BMI & lịch sử.</p>
+
+    <!-- BMI hiện tại -->
+    @if (Model.LatestBmi.HasValue)
+    {
+        <div class="alert alert-info">
+            <strong>BMI mới nhất:</strong> @Model.LatestBmi.Value.ToString("0.00")
+            <span class="ms-2">(@Model.BmiCategory)</span>
+        </div>
+    }
+
+    <!-- ✅ 3 khung bằng nhau -->
+    <div class="row align-items-stretch g-3">
+        <div class="col-md-4 d-flex">
+            <div class="card-ana w-100">
+                <h6 class="text-muted">Giấc ngủ trung bình (7 ngày)</h6>
+                <div class="stat-value text-primary">@Model.AvgSleep7.ToString("0.0") giờ</div>
+                <p class="mt-2 mb-0">@Model.SleepComment</p>
+            </div>
+        </div>
+
+        <div class="col-md-4 d-flex">
+            <div class="card-ana w-100">
+                <h6 class="text-muted">Tập luyện trung bình (7 ngày)</h6>
+                <div class="stat-value text-success">@Model.AvgWorkout7 phút</div>
+                <p class="mt-2 mb-0">@Model.WorkoutComment</p>
+            </div>
+        </div>
+
+        <div class="col-md-4 d-flex">
+            <div class="card-ana w-100">
+                <h6 class="text-muted">Nước uống trung bình (7 ngày)</h6>
+                <div class="stat-value text-info">@Model.AvgWater7 ml</div>
+                <p class="mt-2 mb-0">@Model.WaterComment</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nhận xét tổng quan & gợi ý -->
+    <div class="card-ana mt-3">
+        <h5 class="fw-bold mb-2">🧠 Nhận xét tổng quan</h5>
+        <p>@Model.OverallComment</p>
+
+        <h6 class="fw-bold mt-3 mb-2">✅ Gợi ý cải thiện cụ thể</h6>
+        <ul class="mb-0">
+            @foreach (var r in Model.Recommendations)
+            {
+                <li>@r</li>
+            }
+        </ul>
+    </div>
+
+    <!-- Biểu đồ điểm thói quen 7 ngày -->
+    <div class="card-ana">
+        <h5 class="fw-bold mb-2">📈 Điểm thói quen 7 ngày gần đây</h5>
+        <canvas id="habitChart7"></canvas>
+    </div>
+
+    <a asp-action="Index" class="btn btn-secondary mt-2" style="border-radius:30px;">
+        ⬅ Quay lại “Thói quen & Ăn uống”
+    </a>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const labels7 = @Html.Raw(ViewBag.Labels7 ?? "[]");
+        const scores7 = @Html.Raw(ViewBag.Scores7 ?? "[]");
+
+        const ctx7 = document.getElementById('habitChart7');
+
+        if (ctx7 && Array.isArray(labels7) && Array.isArray(scores7) && labels7.length > 0) {
+            new Chart(ctx7, {
+                type: 'line',
+                data: {
+                    labels: labels7,
+                    datasets: [{
+                        label: 'Điểm thói quen',
+                        data: scores7,
+                        tension: 0.3,
+                        fill: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+
+            // ✅ set chiều cao cho canvas để chart không bị dẹt
+            ctx7.parentElement.style.height = "360px";
+        } else {
+            console.log("Không có dữ liệu chart 7 ngày:", { labels7, scores7 });
+        }
+    </script>
+}
