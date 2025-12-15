@@ -1,11 +1,8 @@
-bin/
-obj/
-bin/
-obj/
-bin/
-obj/
+
 **/bin/
 **/obj/
 **/.vs/
 appsettings.Development.json
+PersonalHabits/PersonalHabits.Web/appsettings.json
+
 
